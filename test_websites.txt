@@ -4,6 +4,8 @@
                   Website URLs for Security Testing Practice
 ================================================================================
 
+>https://xss-game.appspot.com/level1
+
 ⚠️ IMPORTANT: Only scan websites you own or have explicit permission to test.
 These websites below are intentionally vulnerable for educational purposes.
 

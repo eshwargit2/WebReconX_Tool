@@ -19,6 +19,7 @@ export const apiEndpoints = {
   analyzeWebsite: '/api/analyze',
   scanXSS: '/api/scan-xss',
   scanSQLi: '/api/scan-sqli',
+  history: '/api/history',
 };
 
 // API functions
@@ -67,6 +68,26 @@ export const scanSQLInjection = async (url, param = null, method = 'GET') => {
     return response.data;
   } catch (error) {
     console.error('SQL injection scan failed:', error);
+    throw error;
+  }
+};
+
+export const getScanHistory = async () => {
+  try {
+    const response = await api.get(apiEndpoints.history);
+    return response.data;
+  } catch (error) {
+    console.error('Fetch scan history failed:', error);
+    throw error;
+  }
+};
+
+export const getScanHistoryItem = async (scanId) => {
+  try {
+    const response = await api.get(`${apiEndpoints.history}/${scanId}`);
+    return response.data;
+  } catch (error) {
+    console.error('Fetch scan history item failed:', error);
     throw error;
   }
 };

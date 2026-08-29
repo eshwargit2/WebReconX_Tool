@@ -15,6 +15,10 @@ const SQLInjection = ({ sqliData }) => {
   const vulnerableParams = sqliData.vulnerable_params || [];
   const vulnerabilities = sqliData.vulnerabilities || [];
   const vulnerabilityTypes = sqliData.vulnerability_types || {};
+  const limitedScan = sqliData.limited_scan;
+  const scanNote = sqliData.scan_note;
+  const deepTestedPages = sqliData.deep_tested_pages || 0;
+  const showLimitedState = !isVulnerable && limitedScan;
 
   const copyToClipboard = (text, index) => {
     navigator.clipboard.writeText(text);
@@ -50,24 +54,30 @@ const SQLInjection = ({ sqliData }) => {
       <div className={`flex items-center justify-between p-3 rounded-lg border ${
         isVulnerable 
           ? 'bg-red-500/10 border-red-500/50' 
+          : showLimitedState
+          ? 'bg-amber-500/10 border-amber-500/50'
           : 'bg-green-500/10 border-green-500/50'
       }`}>
         <div className="flex items-center gap-3">
           {isVulnerable ? (
             <Database className="w-5 h-5 text-red-400" />
+          ) : showLimitedState ? (
+            <AlertTriangle className="w-5 h-5 text-amber-400" />
           ) : (
             <Lock className="w-5 h-5 text-green-400" />
           )}
           <div>
             <div className={`font-bold ${
-              isVulnerable ? 'text-red-400' : 'text-green-400'
+              isVulnerable ? 'text-red-400' : showLimitedState ? 'text-amber-400' : 'text-green-400'
             }`}>
-              SQL Injection {isVulnerable ? 'Vulnerable' : 'Protected'}
+              SQL Injection {isVulnerable ? 'Vulnerable' : showLimitedState ? 'Scan Limited' : 'Protected'}
             </div>
             <div className="text-xs text-slate-400">
-              {isVulnerable 
+              {isVulnerable
                 ? `${totalVulns} vulnerability${totalVulns !== 1 ? 'ies' : ''} detected`
-                : 'No SQL injection vulnerabilities found'
+                : limitedScan
+                ? 'Limited scan - SQLi requires URL parameters'
+                : scanNote || 'No SQL injection vulnerabilities found'
               }
             </div>
           </div>
@@ -76,9 +86,11 @@ const SQLInjection = ({ sqliData }) => {
           <div className={`px-3 py-1 rounded text-xs font-bold ${
             isVulnerable 
               ? 'bg-red-500/30 text-red-300' 
+              : showLimitedState
+              ? 'bg-amber-500/30 text-amber-300'
               : 'bg-green-500/30 text-green-300'
           }`}>
-            {isVulnerable ? 'CRITICAL' : 'SAFE'}
+            {isVulnerable ? 'CRITICAL' : showLimitedState ? 'LIMITED' : 'SAFE'}
           </div>
           {isVulnerable && (
             <button
@@ -199,7 +211,7 @@ const SQLInjection = ({ sqliData }) => {
                 </div>
                 <div className="space-y-2">
                   <div className="flex items-start gap-2">
-                    <span className="opacity-75 flex-shrink-0">Param:</span>
+                    <span className="opacity-75 shrink-0">Param:</span>
                     <span className="font-mono bg-black/30 px-2 py-0.5 rounded">
                       {vuln.param}
                     </span>
@@ -249,6 +261,18 @@ const SQLInjection = ({ sqliData }) => {
             <li>Apply principle of least privilege to database accounts</li>
             <li>Enable Web Application Firewall (WAF) protection</li>
           </ul>
+        </div>
+      )}
+
+      {!isVulnerable && limitedScan && scanNote && (
+        <div className="mt-3 p-2 bg-amber-500/10 border border-amber-500/30 rounded text-xs text-amber-300">
+          {scanNote}
+        </div>
+      )}
+
+      {deepTestedPages > 0 && (
+        <div className="mt-2 text-xs text-slate-400">
+          Auto deep test completed on {deepTestedPages} discovered URL{deepTestedPages > 1 ? 's' : ''}.
         </div>
       )}
     </div>

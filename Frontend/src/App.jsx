@@ -15,6 +15,7 @@ import Documentation from "./components/Documentation"
 import About from "./components/About"
 import SecurityHeaders from "./components/SecurityHeaders"
 import ReportDownload from "./components/ReportDownload"
+import ReportHistory from "./components/ReportHistory"
 
 import { analyzeWebsite, scanXSSVulnerability, scanSQLInjection } from "./services/api"
 
@@ -39,6 +40,8 @@ function App() {
         setCurrentPage('documentation')
       } else if (hash === 'about') {
         setCurrentPage('about')
+      } else if (hash === 'history') {
+        setCurrentPage('history')
       } else {
         setCurrentPage('home')
       }
@@ -107,8 +110,17 @@ function App() {
     }
   }
 
+  const handleOpenSavedReport = (savedAnalysisResult, savedSelectedTests) => {
+    setAnalysisData(savedAnalysisResult)
+    setSelectedTests(savedSelectedTests)
+    setAnalyzed(true)
+    setError(null)
+    setCurrentPage('home')
+    window.location.hash = ''
+  }
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950">
+    <div className="min-h-screen bg-linear-to-br from-slate-950 via-slate-900 to-slate-950">
       <LoadingSection 
         isLoading={loading} 
         currentOperation={currentOperation}
@@ -131,6 +143,10 @@ function App() {
       ) : currentPage === 'about' ? (
         <main className={`transition-all duration-300 ${sidebarOpen ? 'lg:ml-64' : 'lg:ml-0'}`}>
           <About />
+        </main>
+      ) : currentPage === 'history' ? (
+        <main className={`transition-all duration-300 ${sidebarOpen ? 'lg:ml-64' : 'lg:ml-0'}`}>
+          <ReportHistory onOpenReport={handleOpenSavedReport} />
         </main>
       ) : (
         /* Main content with sidebar offset */

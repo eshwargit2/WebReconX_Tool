@@ -4,6 +4,8 @@ import urllib.parse
 from urllib.parse import urljoin, urlparse
 import sys
 import re
+from bs4 import BeautifulSoup
+from collections import defaultdict
 
 class SQLiScanner:
     def __init__(self):
@@ -11,25 +13,17 @@ class SQLiScanner:
         self.session.headers.update({
             'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
         })
-        # Set default timeout for all requests in this session
-        self.timeout = 5
+        # Set default timeout for all requests in this session (optimized for speed)
+        self.timeout = 4
         
-        # SQL injection payloads for different types of attacks
+        # SQL injection payloads for different types of attacks (fast scan limited set)
         self.payloads = {
             'basic': [
                 "'",  # Basic quote test
                 "' OR '1'='1",  # Always true condition
                 "' OR 1=1--",  # Comment-based injection
-                "' AND 1=1--",  # True condition test
                 "' AND 1=2--",  # False condition test
                 "1' OR '1'='1",  # Integer context
-                "1 OR 1=1--",  # Integer OR true
-                "1 AND 1=2--",  # Integer AND false
-                "admin'--",
-                '" OR "1"="1',
-                "') OR ('1'='1",  # Closing parenthesis
-                "1' ORDER BY 1--",  # Column enumeration
-                "1' ORDER BY 100--",  # Column overflow test
             ],
             'time_based': [],
             'union_based': [],
@@ -77,6 +71,203 @@ class SQLiScanner:
         
         self.vulnerability_count = 0
         self.vulnerable_params = []
+        self.scan_note = ''
+        self.deep_tested_urls = []
+        self.tested_vectors = 0
+
+    def _request_with_fallback(self, method, url, **kwargs):
+        """Request wrapper with timeout default and protocol fallback."""
+        timeout = kwargs.pop('timeout', self.timeout)
+        allow_redirects = kwargs.pop('allow_redirects', True)
+
+        def _send(target_url):
+            if method.upper() == 'POST':
+                return self.session.post(target_url, timeout=timeout, allow_redirects=allow_redirects, **kwargs)
+            return self.session.get(target_url, timeout=timeout, allow_redirects=allow_redirects, **kwargs)
+
+        try:
+            return _send(url)
+        except requests.exceptions.RequestException as first_error:
+            fallback_url = None
+            if url.startswith('http://'):
+                fallback_url = 'https://' + url[len('http://'):]
+            elif url.startswith('https://'):
+                fallback_url = 'http://' + url[len('https://'):]
+
+            if not fallback_url:
+                raise first_error
+
+            try:
+                return _send(fallback_url)
+            except requests.exceptions.RequestException:
+                raise first_error
+
+    def _extract_form_params(self, url, max_forms=4, max_inputs=8):
+        """Extract likely injectable form parameter names from a page."""
+        params = set()
+
+        try:
+            resp = self._request_with_fallback('GET', url, timeout=6, allow_redirects=True)
+            if 'text/html' not in resp.headers.get('content-type', '').lower():
+                return params
+
+            soup = BeautifulSoup(resp.text, 'html.parser')
+            forms = soup.find_all('form')[:max_forms]
+
+            for form in forms:
+                for field in form.find_all(['input', 'textarea', 'select'])[:max_inputs]:
+                    name = field.get('name') or field.get('id')
+                    if name and re.match(r'^[A-Za-z0-9_\-]{1,50}$', name):
+                        params.add(name)
+        except Exception:
+            return params
+
+        return params
+
+    def _discover_sqli_targets(self, base_url, max_pages=10):
+        """Discover same-domain endpoints and known parameters for deep SQLi tests."""
+        discovered = []
+
+        try:
+            if not base_url.startswith(('http://', 'https://')):
+                base_url = 'http://' + base_url
+
+            parsed_base = urlparse(base_url)
+            host = parsed_base.netloc
+
+            queue = [base_url]
+            visited = set()
+
+            while queue and len(visited) < max_pages:
+                current = queue.pop(0)
+                if current in visited:
+                    continue
+
+                visited.add(current)
+
+                try:
+                    resp = self.session.get(current, timeout=5, allow_redirects=True)
+                    if 'text/html' not in resp.headers.get('content-type', '').lower():
+                        continue
+
+                    parsed = urlparse(current)
+                    query_params = set(urllib.parse.parse_qs(parsed.query).keys())
+                    form_params = self._extract_form_params(current)
+                    params = sorted(query_params.union(form_params))
+
+                    discovered.append({
+                        'url': f"{parsed.scheme}://{parsed.netloc}{parsed.path}",
+                        'params': params
+                    })
+
+                    soup = BeautifulSoup(resp.text, 'html.parser')
+                    for a in soup.find_all('a', href=True):
+                        href = (a.get('href') or '').strip()
+                        if not href or href.startswith('#') or href.lower().startswith('javascript:'):
+                            continue
+
+                        absolute = urljoin(current, href)
+                        p = urlparse(absolute)
+                        if p.netloc != host:
+                            continue
+
+                        if re.search(r'\.(jpg|jpeg|png|gif|svg|css|js|ico|pdf|zip|woff2?)$', p.path, re.IGNORECASE):
+                            continue
+
+                        if absolute not in visited and absolute not in queue and len(queue) < max_pages:
+                            queue.append(absolute)
+                except Exception:
+                    continue
+
+            # Deduplicate targets by canonical URL and merge params
+            merged = defaultdict(set)
+            for item in discovered:
+                merged[item['url']].update(item['params'])
+
+            result = []
+            for target_url, params in merged.items():
+                result.append({'url': target_url, 'params': sorted(params)})
+
+            return result
+
+        except Exception as e:
+            print(f"[SQLi] Target discovery error: {e}")
+            return []
+
+    def _dedupe_vulnerabilities(self, vulnerabilities):
+        """Keep highest-confidence finding per (url, param, type)."""
+        rank = {'Low': 1, 'Medium': 2, 'High': 3}
+        best = {}
+
+        for vuln in vulnerabilities:
+            key = (vuln.get('url', ''), vuln.get('param', ''), vuln.get('type', ''))
+            current = best.get(key)
+
+            if not current:
+                best[key] = vuln
+                continue
+
+            current_rank = rank.get(current.get('confidence', 'Low'), 1)
+            new_rank = rank.get(vuln.get('confidence', 'Low'), 1)
+            if new_rank > current_rank:
+                best[key] = vuln
+
+        return list(best.values())
+
+    def _discover_parameterized_links(self, base_url, max_pages=8, max_links=12):
+        """Discover same-domain links and prioritize URLs with query parameters for deep SQLi tests."""
+        discovered = []
+
+        try:
+            if not base_url.startswith(('http://', 'https://')):
+                base_url = 'http://' + base_url
+
+            parsed_base = urlparse(base_url)
+            host = parsed_base.netloc
+            queue = [base_url]
+            visited = set()
+
+            while queue and len(visited) < max_pages and len(discovered) < max_links:
+                current = queue.pop(0)
+                if current in visited:
+                    continue
+                visited.add(current)
+
+                try:
+                    resp = self.session.get(current, timeout=4, allow_redirects=True)
+                    if 'text/html' not in resp.headers.get('content-type', '').lower():
+                        continue
+
+                    soup = BeautifulSoup(resp.text, 'html.parser')
+                    for a in soup.find_all('a', href=True):
+                        href = (a.get('href') or '').strip()
+                        if not href or href.startswith('#') or href.lower().startswith('javascript:'):
+                            continue
+
+                        absolute = urljoin(current, href)
+                        p = urlparse(absolute)
+
+                        if p.netloc != host:
+                            continue
+
+                        # Ignore static assets
+                        if re.search(r'\.(jpg|jpeg|png|gif|svg|css|js|ico|pdf|zip|woff2?)$', p.path, re.IGNORECASE):
+                            continue
+
+                        if absolute not in visited and len(queue) < max_pages:
+                            queue.append(absolute)
+
+                        if p.query and absolute not in discovered:
+                            discovered.append(absolute)
+                            if len(discovered) >= max_links:
+                                break
+                except Exception:
+                    continue
+
+            return discovered[:max_links]
+        except Exception as e:
+            print(f"[SQLi] Deep discovery error: {e}")
+            return []
         
     def test_url(self, url, param_name=None, method='GET'):
         """Test a single URL for SQL injection vulnerabilities"""
@@ -88,7 +279,7 @@ class SQLiScanner:
         elif method.upper() == 'POST':
             return self.test_post_sqli(url, param_name)
     
-    def detect_sqli_vulnerability(self, response1, response2, payload, param, url):
+    def detect_sqli_vulnerability(self, response1, response2, payload, param, url, allow_heuristics=True):
         """Detect SQL injection based on response differences"""
         vulnerability_info = None
         
@@ -121,25 +312,22 @@ class SQLiScanner:
             
             # Check for SQL-specific errors
             sql_error_found = any(re.search(pattern, response_lower) for pattern in sql_specific_errors)
-            status_changed = response2.status_code != response1.status_code
-            content_changed = abs(len(response2.text) - len(response1.text)) > 20
-            
-            print(f"    [DEBUG] Single quote test: sql_error={sql_error_found}, status_changed={status_changed}, content_changed={content_changed}")
-            
-            # Either SQL error OR both status and content changes
-            if sql_error_found or (status_changed and content_changed):
+            print(f"    [DEBUG] Single quote test: sql_error={sql_error_found}")
+
+            # Require explicit SQL-specific evidence for single quote findings.
+            if sql_error_found:
                 print(f"    [DEBUG] ✓ Single quote vulnerability detected")
                 vulnerability_info = {
                     'type': 'Error-based SQL Injection',
                     'param': param,
                     'payload': payload,
                     'url': url,
-                    'evidence': f'SQL syntax error detected with single quote (status: {response2.status_code})',
+                    'evidence': f'SQL syntax error detected with single quote',
                     'confidence': 'High'
                 }
         
         # Check for content-based SQLi (page differences)
-        if not vulnerability_info:
+        if not vulnerability_info and allow_heuristics:
             len_diff = abs(len(response2.text) - len(response1.text))
             
             # Check for boolean-based blind SQLi
@@ -214,6 +402,7 @@ class SQLiScanner:
     def test_get_sqli(self, url, param_name=None):
         """Test GET parameters for SQL injection"""
         vulnerable_payloads = []
+        self.scan_note = ''
         
         # Parse URL to extract existing parameters
         from urllib.parse import urlparse, parse_qs
@@ -228,18 +417,23 @@ class SQLiScanner:
             print(f"[*] Skipping {domain} - major website unlikely to have SQLi vulnerabilities")
             return []
         
-        # If no parameters in URL and no specific param provided, skip
+        # If no parameters in URL and no specific parameter is provided,
+        # avoid synthetic parameter fuzzing that creates false positives.
         if not existing_params and not param_name:
-            print("[*] No parameters found in URL. SQLi testing requires URL parameters.")
+            print("[*] No URL parameters found. Skipping synthetic parameter fuzzing to avoid false positives.")
+            self.scan_note = (
+                "No URL parameters found on this page. SQLi checks are limited to discovered parameterized links."
+            )
             return []
         
         # Get baseline response (try multiple times for consistency)
         try:
             print("[*] Getting baseline response...")
-            baseline_response = self.session.get(url, timeout=5, allow_redirects=True)
+            baseline_response = self._request_with_fallback('GET', url, timeout=4, allow_redirects=True)
             print(f"[*] Baseline response: {baseline_response.status_code}, Length: {len(baseline_response.text)} bytes")
         except requests.exceptions.RequestException as e:
             print(f"[!] Error getting baseline response: {e}")
+            self.scan_note = f"Target unreachable for SQLi baseline request: {e}"
             return []
         
         # If URL has parameters, test those first (limit to 3 params max)
@@ -255,6 +449,25 @@ class SQLiScanner:
         
         for param in test_params:
             print(f"\n[*] Testing parameter: {param}")
+
+            param_exists_in_url = bool(existing_params and param in existing_params)
+
+            # Use a parameter-specific control response when fuzzing added parameters
+            # so payload comparisons are not made against a fundamentally different page state.
+            param_baseline = baseline_response
+            if not param_exists_in_url:
+                try:
+                    control_value = 'sqli_control_value'
+                    param_baseline = self._request_with_fallback(
+                        'GET',
+                        url,
+                        params={param: control_value},
+                        timeout=4,
+                        allow_redirects=True
+                    )
+                    print(f"[*] Control baseline for '{param}': {param_baseline.status_code}, Length: {len(param_baseline.text)} bytes")
+                except requests.exceptions.RequestException:
+                    param_baseline = baseline_response
             
             # Only test basic payloads category
             category = 'basic'
@@ -270,18 +483,40 @@ class SQLiScanner:
                         # Replace existing parameter value with payload
                         test_params_dict = {k: v[0] if isinstance(v, list) else v for k, v in existing_params.items()}
                         test_params_dict[param] = payload
-                        response = self.session.get(parsed_url.scheme + '://' + parsed_url.netloc + parsed_url.path, 
-                                                   params=test_params_dict, timeout=10, allow_redirects=True)
+                        response = self._request_with_fallback(
+                            'GET',
+                            parsed_url.scheme + '://' + parsed_url.netloc + parsed_url.path,
+                            params=test_params_dict,
+                            timeout=4,
+                            allow_redirects=True
+                        )
                     else:
                         # Add new parameter
-                        response = self.session.get(url, params={param: payload}, timeout=10, allow_redirects=True)
+                        response = self._request_with_fallback(
+                            'GET',
+                            url,
+                            params={param: payload},
+                            timeout=4,
+                            allow_redirects=True
+                        )
                     
                     print(f"    Response: {response.status_code}, Length: {len(response.text)} bytes")
                     
                     # Detect vulnerability
-                    vuln_info = self.detect_sqli_vulnerability(baseline_response, response, payload, param, url)
+                    vuln_info = self.detect_sqli_vulnerability(
+                        param_baseline,
+                        response,
+                        payload,
+                        param,
+                        url,
+                        allow_heuristics=param_exists_in_url
+                    )
                     
                     if vuln_info:
+                        if not param_exists_in_url and vuln_info.get('confidence') != 'High':
+                            print("    [DEBUG] Skipping low-confidence finding for synthetic parameter")
+                            continue
+
                         print(f"[!] {vuln_info['type']} VULNERABILITY FOUND!")
                         print(f"    Parameter: {param}")
                         print(f"    Payload: {payload}")
@@ -295,6 +530,11 @@ class SQLiScanner:
                         self.vulnerability_count += 1
                         if param not in self.vulnerable_params:
                             self.vulnerable_params.append(param)
+
+                        # Report one strong finding per parameter to reduce noise.
+                        break
+
+                    self.tested_vectors += 1
                     
                     # Small delay to be respectful
                     time.sleep(0.1)
@@ -312,9 +552,10 @@ class SQLiScanner:
         # Get baseline response
         try:
             print("[*] Getting baseline POST response...")
-            baseline_response = self.session.post(url, data={}, timeout=3)
+            baseline_response = self._request_with_fallback('POST', url, data={}, timeout=5)
         except requests.exceptions.RequestException as e:
             print(f"[!] Error getting baseline response: {e}")
+            self.scan_note = f"Target unreachable for SQLi baseline request: {e}"
             return []
         
         if not param_name:
@@ -336,10 +577,17 @@ class SQLiScanner:
                     print(f"[*] Testing payload {i}/{len(payloads)}: {payload[:50]}...")
                     
                     # Send POST request with payload
-                    response = self.session.post(url, data={param: payload}, timeout=5)
+                    response = self._request_with_fallback('POST', url, data={param: payload}, timeout=5)
                     
                     # Detect vulnerability
-                    vuln_info = self.detect_sqli_vulnerability(baseline_response, response, payload, param, url)
+                    vuln_info = self.detect_sqli_vulnerability(
+                        baseline_response,
+                        response,
+                        payload,
+                        param,
+                        url,
+                        allow_heuristics=False
+                    )
                     
                     if vuln_info:
                         print(f"[!] {vuln_info['type']} VULNERABILITY FOUND!")
@@ -355,6 +603,11 @@ class SQLiScanner:
                         self.vulnerability_count += 1
                         if param not in self.vulnerable_params:
                             self.vulnerable_params.append(param)
+
+                        # Report one strong finding per parameter to reduce noise.
+                        break
+
+                    self.tested_vectors += 1
                     
                     time.sleep(0.1)
                     
@@ -368,15 +621,62 @@ class SQLiScanner:
         """Simplified scan method for API usage"""
         self.vulnerability_count = 0
         self.vulnerable_params = []
+        self.scan_note = ''
+        self.deep_tested_urls = []
+        self.tested_vectors = 0
         
         vulnerabilities = self.test_url(url, param_name, method)
+
+        # Automatic deep SQLi test when GET mode and no explicit parameter (fast mode: limited depth)
+        if method.upper() == 'GET' and not param_name:
+            discovered_targets = self._discover_sqli_targets(url, max_pages=3)  # Fast: only 3 pages
+            self.deep_tested_urls = [item['url'] for item in discovered_targets]
+
+            for target in discovered_targets:
+                # Early exit if vulnerability already found
+                if vulnerabilities:
+                    break
+                    
+                target_url = target['url']
+                params = target.get('params', [])
+
+                # If no discovered params, skip synthetic fuzzing for that page.
+                if not params:
+                    continue
+
+                for discovered_param in params[:2]:  # Fast: only 2 params per page
+                    try:
+                        deep_vulns = self.test_get_sqli(target_url, param_name=discovered_param)
+                        if deep_vulns:
+                            vulnerabilities.extend(deep_vulns)
+                            break  # Early exit on first vuln
+                    except Exception:
+                        continue
+
+            if discovered_targets:
+                deep_note = f"Deep-tested {len(discovered_targets)} discovered same-domain pages with real query/form parameters."
+                if self.scan_note:
+                    self.scan_note = f"{self.scan_note} {deep_note}"
+                else:
+                    self.scan_note = deep_note
+
+        if self.tested_vectors > 0 and len(vulnerabilities) == 0:
+            self.scan_note = (
+                f"No SQL injection vulnerability detected after automatic deep testing "
+                f"({self.tested_vectors} payload tests executed)."
+            )
         
+        vulnerabilities = self._dedupe_vulnerabilities(vulnerabilities)
+
         # Create summary report
         report = {
             'total_vulnerabilities': len(vulnerabilities),
             'vulnerable_params': self.vulnerable_params,
             'vulnerabilities': vulnerabilities,
-            'vulnerability_types': {}
+            'vulnerability_types': {},
+            'scan_note': self.scan_note,
+            'limited_scan': bool(self.scan_note and len(vulnerabilities) == 0 and self.tested_vectors == 0),
+            'deep_tested_pages': len(self.deep_tested_urls)
         }
         
         # Group by type

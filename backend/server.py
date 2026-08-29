@@ -6,6 +6,8 @@ from flask_cors import CORS
 import socket
 from datetime import datetime
 import os
+import json
+import uuid
 from dotenv import load_dotenv
 from flask import send_file
 
@@ -30,6 +32,64 @@ from security_headers import SecurityHeadersScanner
 
 app = Flask(__name__)
 CORS(app)
+
+# Simple JSON file storage for scan history
+HISTORY_FILE = os.path.join(os.path.dirname(__file__), 'scan_history.json')
+MAX_HISTORY_ITEMS = 200
+
+
+def _load_scan_history():
+    """Load scan history from JSON file."""
+    if not os.path.exists(HISTORY_FILE):
+        return []
+
+    try:
+        with open(HISTORY_FILE, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+            return data if isinstance(data, list) else []
+    except Exception as e:
+        print(f"[HISTORY] Failed to read history file: {e}")
+        return []
+
+
+def _save_scan_history(history_items):
+    """Save scan history to JSON file."""
+    try:
+        with open(HISTORY_FILE, 'w', encoding='utf-8') as f:
+            json.dump(history_items, f, indent=2)
+        return True
+    except Exception as e:
+        print(f"[HISTORY] Failed to write history file: {e}")
+        return False
+
+
+def _append_scan_history(analysis_result, selected_tests):
+    """Append a completed analysis result to history file."""
+    history_items = _load_scan_history()
+
+    scan_id = str(uuid.uuid4())
+    scan_date = analysis_result.get('scan_date', datetime.now().strftime('%Y-%m-%d %H:%M:%S'))
+    risk_score = analysis_result.get('ai_analysis', {}).get('risk_score', analysis_result.get('data', {}).get('risk_score', 0))
+    risk_level = analysis_result.get('ai_analysis', {}).get('risk_level', 'Unknown')
+
+    history_record = {
+        'scan_id': scan_id,
+        'url': analysis_result.get('url', ''),
+        'hostname': analysis_result.get('hostname', ''),
+        'scan_date': scan_date,
+        'risk_score': risk_score,
+        'risk_level': risk_level,
+        'selected_tests': selected_tests,
+        'analysis_result': analysis_result
+    }
+
+    history_items.insert(0, history_record)
+    history_items = history_items[:MAX_HISTORY_ITEMS]
+
+    if _save_scan_history(history_items):
+        return scan_id
+
+    return None
 
 @app.route('/', methods=['GET'])
 def welcome():
@@ -342,6 +402,14 @@ def analyze_website():
                 "security_recommendations": [],
                 "compliance_notes": "AI analysis was not selected"
             }
+
+        # Save full scan report to local JSON history
+        scan_id = _append_scan_history(analysis_result, selected_tests)
+        if scan_id:
+            analysis_result['scan_id'] = scan_id
+            print(f"[HISTORY] Scan saved with ID: {scan_id}")
+        else:
+            print("[HISTORY] Warning: Failed to persist scan history")
         
         return jsonify(analysis_result), 200
         
@@ -493,6 +561,49 @@ def generate_pdf_endpoint():
             'status': 'error',
             'message': f'Failed to generate PDF: {str(e)}'
         }), 500
+
+
+@app.route('/api/history', methods=['GET'])
+def get_scan_history():
+    """Return all scan history summaries."""
+    history_items = _load_scan_history()
+
+    summaries = []
+    for item in history_items:
+        summaries.append({
+            'scan_id': item.get('scan_id'),
+            'url': item.get('url', ''),
+            'hostname': item.get('hostname', ''),
+            'scan_date': item.get('scan_date', ''),
+            'risk_score': item.get('risk_score', 0),
+            'risk_level': item.get('risk_level', 'Unknown')
+        })
+
+    return jsonify({
+        'status': 'success',
+        'count': len(summaries),
+        'history': summaries
+    }), 200
+
+
+@app.route('/api/history/<scan_id>', methods=['GET'])
+def get_scan_history_item(scan_id):
+    """Return a specific scan report by ID."""
+    history_items = _load_scan_history()
+
+    for item in history_items:
+        if item.get('scan_id') == scan_id:
+            return jsonify({
+                'status': 'success',
+                'scan_id': scan_id,
+                'selected_tests': item.get('selected_tests', {}),
+                'analysis_result': item.get('analysis_result', {})
+            }), 200
+
+    return jsonify({
+        'status': 'error',
+        'message': 'Scan report not found'
+    }), 404
 
 
 if __name__ == '__main__':

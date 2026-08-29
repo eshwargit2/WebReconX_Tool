@@ -74,6 +74,8 @@ class AIAnalyzer:
                 print("[AI] Warning: Parsing returned None")
             else:
                 print("[AI] Successfully parsed AI analysis")
+                # Apply weighted risk model based on scanner findings
+                ai_analysis = self._apply_weighted_risk_model(ai_analysis, scan_data)
             
             return ai_analysis
             
@@ -406,3 +408,136 @@ Keep all descriptions concise (under 100 chars each). Focus on actionable findin
         except Exception as e:
             print(f"[AI] Error parsing response: {type(e).__name__}: {e}")
             return None
+
+    def _apply_weighted_risk_model(self, ai_analysis, scan_data):
+        """Apply weighted risk model based on user-defined security findings table."""
+        if not ai_analysis or not isinstance(ai_analysis, dict):
+            return ai_analysis
+
+        # Inputs from scanners
+        open_ports = scan_data.get('open_ports', []) or []
+        waf_data = scan_data.get('waf', {}) or {}
+        xss_scan = scan_data.get('xss_scan', {}) or {}
+        sqli_scan = scan_data.get('sqli_scan', {}) or {}
+        security_headers = scan_data.get('security_headers', {}) or {}
+        directory_scan = scan_data.get('directory_scan', {}) or {}
+
+        # Weighted model (from user table)
+        weights = {
+            'sqli_confirmed': 9,
+            'xss_confirmed': 8,
+            'no_waf': 6,
+            'missing_csp': 5,
+            'missing_hsts': 5,
+            'sensitive_directories': 5,
+            'high_risk_ports': 5,
+            'missing_x_frame_options': 3,
+            'missing_referrer_policy': 2,
+            'missing_x_content_type_options': 2,
+        }
+
+        risk_points = 0
+        factors = []
+
+        # Confirmed SQLi vulnerability
+        sqli_count = int(sqli_scan.get('total_vulnerabilities', 0) or 0)
+        if sqli_count > 0:
+            risk_points += weights['sqli_confirmed']
+            factors.append(f"Confirmed SQL Injection vulnerability (+{weights['sqli_confirmed']})")
+
+        # Confirmed XSS vulnerability
+        xss_count = int(xss_scan.get('total_vulnerabilities', 0) or 0)
+        if xss_count > 0:
+            risk_points += weights['xss_confirmed']
+            factors.append(f"Confirmed XSS vulnerability (+{weights['xss_confirmed']})")
+
+        # No WAF protection detected
+        if not waf_data.get('detected', False):
+            risk_points += weights['no_waf']
+            factors.append(f"No WAF protection detected (+{weights['no_waf']})")
+
+        # Sensitive directories discovered (admin/config)
+        categories = directory_scan.get('categories', {}) or {}
+        admin_count = len(categories.get('admin', []) or [])
+        config_count = len(categories.get('config', []) or [])
+        if admin_count > 0 or config_count > 0:
+            risk_points += weights['sensitive_directories']
+            factors.append(f"Sensitive directories discovered (+{weights['sensitive_directories']})")
+
+        # High-risk ports exposed (FTP/Telnet)
+        high_risk_ports_found = False
+        for p in open_ports:
+            port_num = int(p.get('port', 0) or 0)
+            service_name = (p.get('service_name') or p.get('service') or '').lower()
+            if port_num in (21, 23) or 'ftp' in service_name or 'telnet' in service_name:
+                high_risk_ports_found = True
+                break
+        if high_risk_ports_found:
+            risk_points += weights['high_risk_ports']
+            factors.append(f"High-risk ports exposed (FTP/Telnet) (+{weights['high_risk_ports']})")
+
+        # Missing security headers
+        missing_headers = security_headers.get('headers_missing') or security_headers.get('missing_headers') or []
+        missing_header_names = set()
+        for h in missing_headers:
+            name = (h.get('name') or h.get('header') or '').strip().lower()
+            if name:
+                missing_header_names.add(name)
+
+        if 'content-security-policy' in missing_header_names:
+            risk_points += weights['missing_csp']
+            factors.append(f"Missing Content-Security-Policy (+{weights['missing_csp']})")
+        if 'strict-transport-security' in missing_header_names:
+            risk_points += weights['missing_hsts']
+            factors.append(f"Missing Strict-Transport-Security (+{weights['missing_hsts']})")
+        if 'x-frame-options' in missing_header_names:
+            risk_points += weights['missing_x_frame_options']
+            factors.append(f"Missing X-Frame-Options (+{weights['missing_x_frame_options']})")
+        if 'referrer-policy' in missing_header_names:
+            risk_points += weights['missing_referrer_policy']
+            factors.append(f"Missing Referrer-Policy (+{weights['missing_referrer_policy']})")
+        if 'x-content-type-options' in missing_header_names:
+            risk_points += weights['missing_x_content_type_options']
+            factors.append(f"Missing X-Content-Type-Options (+{weights['missing_x_content_type_options']})")
+
+        # Convert weighted points to percentage (max possible = 50)
+        max_points = sum(weights.values())
+        weighted_score_pct = int((risk_points / max_points) * 100) if max_points > 0 else 0
+
+        # Keep score under 100 to avoid hard saturation
+        adjusted_risk_score = max(0, min(99, weighted_score_pct))
+
+        # Assign risk level
+        if adjusted_risk_score <= 25:
+            ai_analysis['risk_level'] = 'Low'
+        elif adjusted_risk_score <= 50:
+            ai_analysis['risk_level'] = 'Medium'
+        elif adjusted_risk_score <= 75:
+            ai_analysis['risk_level'] = 'High'
+        else:
+            ai_analysis['risk_level'] = 'Critical'
+
+        ai_analysis['risk_score'] = adjusted_risk_score
+
+        # Add model details for transparency
+        ai_analysis['risk_model'] = {
+            'model': 'weighted_findings_v1',
+            'points_obtained': risk_points,
+            'points_max': max_points,
+            'factors': factors,
+            'weights': weights
+        }
+
+        original_summary = ai_analysis.get('risk_summary', '')
+        ai_analysis['risk_summary'] = (
+            f"Risk model (weighted findings): {risk_points}/{max_points} points => {adjusted_risk_score}%. "
+            f"Top factors: {', '.join(factors[:4]) if factors else 'No major weighted findings'}. "
+            f"{original_summary}"
+        ).strip()
+
+        print(
+            f"[AI RISK MODEL] POINTS={risk_points}/{max_points}, FINAL={adjusted_risk_score}, "
+            f"FACTORS={len(factors)}"
+        )
+
+        return ai_analysis
