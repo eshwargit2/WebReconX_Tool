@@ -1,5 +1,854 @@
 [
   {
+    "scan_id": "041e6da1-d505-4e62-86bb-926b41c4f0ad",
+    "url": "vmkvec.ac.in",
+    "hostname": "vmi1535340.contaboserver.net",
+    "scan_date": "2026-08-29 12:31:46",
+    "risk_score": 54,
+    "risk_level": "High",
+    "selected_tests": {
+      "xss": true,
+      "sqli": true,
+      "ports": true,
+      "waf": true,
+      "tech": true,
+      "whois": true,
+      "directory": true,
+      "security_headers": true,
+      "ai_analysis": true
+    },
+    "analysis_result": {
+      "status": "success",
+      "url": "vmkvec.ac.in",
+      "ip_address": "158.220.124.87",
+      "hostname": "vmi1535340.contaboserver.net",
+      "open_ports": [
+        {
+          "port": 21,
+          "service": "ftp",
+          "service_name": "FTP (File Transfer Protocol)",
+          "version": "220 Microsoft FTP Service",
+          "state": "open",
+          "ai_analysis": "FTP often transmits credentials in cleartext, posing a risk of interception. Microsoft FTP services may have known vulnerabilities.",
+          "security_status": "Vulnerable",
+          "ai_recommendation": "Disable if not essential; otherwise, enforce FTPS/SFTP and strong authentication."
+        },
+        {
+          "port": 25,
+          "service": "smtp",
+          "service_name": "SMTP (Simple Mail Transfer Protocol)",
+          "version": "220 VMI1535340.home ESMTP MailEnable Service, Version: 10.59-- ready at 08/29/26 12:30:24",
+          "state": "open",
+          "ai_analysis": "SMTP services can be abused for spam relay or information gathering. MailEnable version might have known vulnerabilities.",
+          "security_status": "Vulnerable",
+          "ai_recommendation": "Secure SMTP configuration, prevent open relay, ensure latest patches, and monitor for abuse."
+        },
+        {
+          "port": 53,
+          "service": "domain",
+          "service_name": "DNS (Domain Name System)",
+          "version": "Version detection unavailable",
+          "state": "open"
+        },
+        {
+          "port": 80,
+          "service": "http",
+          "service_name": "HTTP (Web Server)",
+          "version": "Microsoft-IIS/10.0",
+          "state": "open",
+          "ai_analysis": "HTTP traffic is unencrypted, exposing data to eavesdropping. IIS 10.0 should be securely configured.",
+          "security_status": "Vulnerable",
+          "ai_recommendation": "Enforce HTTP to HTTPS redirection for all traffic to ensure encrypted communication."
+        },
+        {
+          "port": 110,
+          "service": "pop3",
+          "service_name": "POP3 (Post Office Protocol)",
+          "version": "+OK Welcome to MailEnable POP3 Server",
+          "state": "open",
+          "ai_analysis": "POP3 often transmits credentials in cleartext. MailEnable POP3 server could be vulnerable if outdated or misconfigured.",
+          "security_status": "Vulnerable",
+          "ai_recommendation": "Disable if not essential; otherwise, enforce POP3S and strong authentication, ensure patches."
+        },
+        {
+          "port": 143,
+          "service": "imap",
+          "service_name": "IMAP (Internet Message Access Protocol)",
+          "version": "* OK IMAP4rev1 server ready at 08/29/26 12:30:24",
+          "state": "open"
+        },
+        {
+          "port": 443,
+          "service": "https",
+          "service_name": "HTTPS (Secure Web Server)",
+          "version": "TLS/SSL Service",
+          "state": "open"
+        },
+        {
+          "port": 3389,
+          "service": "ms-wbt-server",
+          "service_name": "RDP (Remote Desktop Protocol)",
+          "version": "Version detection unavailable",
+          "state": "open",
+          "ai_analysis": "Remote Desktop Protocol (RDP) is a frequent target for brute-force attacks and exploits due to its remote access nature.",
+          "security_status": "Vulnerable",
+          "ai_recommendation": "Restrict RDP access to trusted IPs only, use strong passwords, and consider VPN for access."
+        },
+        {
+          "port": 5432,
+          "service": "unknown",
+          "service_name": "PostgreSQL Database",
+          "version": "Version detection unavailable",
+          "state": "open"
+        },
+        {
+          "port": 8443,
+          "service": "unknown",
+          "service_name": "HTTPS Alternate",
+          "version": "Version detection unavailable",
+          "state": "open"
+        }
+      ],
+      "total_open_ports": 10,
+      "technologies": {
+        "Frontend": [
+          "HTML5",
+          "HTML",
+          "CSS",
+          "JavaScript"
+        ],
+        "CSS Framework": [
+          "Not detected"
+        ],
+        "JS Framework": [
+          "Not detected"
+        ],
+        "Backend": [
+          "Node.js / Express",
+          "ASP.NET"
+        ],
+        "Server": [
+          "Powered by Express, ASP.NET",
+          "Iis 10.0"
+        ]
+      },
+      "waf": {
+        "detected": true,
+        "name": "ModSecurity",
+        "full_name": "ModSecurity (SpiderLabs) WAF.",
+        "version": "SpiderLabs",
+        "method": "wafw00f Deep Scan",
+        "confidence": "High"
+      },
+      "whois": {
+        "success": true,
+        "domain": "vmkvec.ac.in",
+        "registrar": "ERNET India",
+        "creation_date": "2007-04-02T10:32:45.000Z",
+        "expiration_date": "2029-04-02T10:32:45.000Z",
+        "updated_date": "2024-04-08T11:45:51.284Z",
+        "name_servers": [
+          "ns1.webindia.com",
+          "ns2.webindia.com"
+        ],
+        "status": [
+          "ok https://icann.org/epp#ok"
+        ],
+        "registrant_org": "Vinayaka Mission's Kirupananda Variyar Engineering College",
+        "registrant_country": "IN",
+        "dnssec": "unsigned",
+        "raw_whois": "Domain Name: vmkvec.ac.in\r\nRegistry Domain ID: D2490125-IN\r\nRegistrar URL: http://www.ernet.in\r\nUpdated Date: 2024-04-08T11:45:51.284Z\r\nCreation Date: 2007-04-02T10:32:45.000Z\r\nRegistry Expiry Date: 2029-04-02T10:32:45.000Z\r\nRegistrar: ERNET India\r\nRegistrar IANA ID: 800068\r\nRegistrar Abuse Contact Email: tejalt@eis.ernet.in\r\nRegistrar Abuse Contact Phone: +91.1123358248\r\nDomain Status: ok https://icann.org/epp#ok\r\nRegistry Registrant ID: REDACTED FOR PRIVACY\r\nRegistrant Name: REDACTED FOR PRIVACY\r\nRegistrant Organization: Vinayaka Mission's Kirupananda Variyar Engineering College\r\nRegistrant Street: REDACTED FOR PRIVACY\r\nRegistrant City: REDACTED FOR PRIVACY\r\nRegistrant State/Province: Tamil Nadu\r\nRegistrant Postal Code: REDACTED FOR PRIVACY\r\nRegistrant Country: IN\r\nRegistrant Phone: REDACTED FOR PRIVACY\r\nRegistrant Fax: REDACTED FOR PRIVACY\r\nRegistrant Email: Please query the RDDS service of the Registrar of Record identified in this output for information on how to contact the Registrant, Admin, or Tech contact of the queried domain name.\r\nRegistry Admin ID: REDACTED FOR PRIVACY\r\nAdmin Name: REDACTED FOR PRIVACY\r\nAdmin Organization: REDACTED FOR PRIVACY\r\nAdmin Street: REDACTED FOR PRIVACY\r\nAdmin City: REDACTED FOR PRIVACY\r\nAdmin State/Province: REDACTED FOR PRIVACY\r\nAdmin Postal Code: REDACTED FOR PRIVACY\r\nAdmin Country: REDACTED FOR PRIVACY\r\nAdmin Phone: REDACTED FOR PRIVACY\r\nAdmin Fax: REDACTED FOR PRIVACY\r\nAdmin Email: Please query the RDDS service of the Registrar of Record identified in this output for information on how to contact the Registrant, Admin, or Tech contact of the queried domain name.\r\nRegistry Tech ID: REDACTED FOR PRIVACY\r\nTech Name: REDACTED FOR PRIVACY\r\nTech Organization: REDACTED FOR PRIVACY\r\nTech Street: REDACTED FOR PRIVACY\r\nTech City: REDACTED FOR PRIVACY\r\nTech State/Province: REDACTED FOR PRIVACY\r\nTech Postal Code: REDACTED FOR PRIVACY\r\nTech Country: REDACTED FOR PRIVACY\r\nTech Phone: REDACTED FOR PRIVACY\r\nTech Fax: REDACTED FOR PRIVACY\r"
+      },
+      "xss_scan": {
+        "scan_completed": true,
+        "target_url": "http://vmkvec.ac.in",
+        "total_vulnerabilities": 0,
+        "vulnerable_parameters": 0,
+        "vulnerable_params_list": [],
+        "vulnerabilities": [],
+        "tested_payloads": 10,
+        "risk_level": "Low",
+        "recommendations": [],
+        "scan_note": "No XSS vulnerability detected after automatic deep testing (31 test vectors executed).",
+        "deep_tested_pages": 1
+      },
+      "sqli_scan": {
+        "total_vulnerabilities": 0,
+        "vulnerable_params": [],
+        "vulnerabilities": [],
+        "vulnerability_types": {},
+        "scan_note": "No URL parameters found on this page. SQLi checks are limited to discovered parameterized links. Deep-tested 1 discovered same-domain pages with real query/form parameters.",
+        "limited_scan": true,
+        "deep_tested_pages": 1
+      },
+      "directory_scan": {
+        "total_directories": 25,
+        "directories": [
+          {
+            "path": "/api",
+            "url": "http://vmkvec.ac.in/api",
+            "status_code": 200,
+            "size": 0,
+            "content_type": "discovered",
+            "source": "katana"
+          },
+          {
+            "path": "/api.json",
+            "url": "http://vmkvec.ac.in/api.json",
+            "status_code": 200,
+            "size": 0,
+            "content_type": "discovered",
+            "source": "katana"
+          },
+          {
+            "path": "/styles.f19891a7a806328f.css",
+            "url": "http://vmkvec.ac.in/styles.f19891a7a806328f.css",
+            "status_code": 200,
+            "size": 0,
+            "content_type": "discovered",
+            "source": "katana"
+          },
+          {
+            "path": "/api/v1",
+            "url": "http://vmkvec.ac.in/api/v1",
+            "status_code": 200,
+            "size": 0,
+            "content_type": "discovered",
+            "source": "katana"
+          },
+          {
+            "path": "/graphql",
+            "url": "http://vmkvec.ac.in/graphql",
+            "status_code": 200,
+            "size": 0,
+            "content_type": "discovered",
+            "source": "katana"
+          },
+          {
+            "path": "/docs",
+            "url": "http://vmkvec.ac.in/docs",
+            "status_code": 200,
+            "size": 0,
+            "content_type": "discovered",
+            "source": "katana"
+          },
+          {
+            "path": "/api/users",
+            "url": "http://vmkvec.ac.in/api/users",
+            "status_code": 200,
+            "size": 0,
+            "content_type": "discovered",
+            "source": "katana"
+          },
+          {
+            "path": "/v2",
+            "url": "http://vmkvec.ac.in/v2",
+            "status_code": 200,
+            "size": 0,
+            "content_type": "discovered",
+            "source": "katana"
+          },
+          {
+            "path": "/rest",
+            "url": "http://vmkvec.ac.in/rest",
+            "status_code": 200,
+            "size": 0,
+            "content_type": "discovered",
+            "source": "katana"
+          },
+          {
+            "path": "/api/posts",
+            "url": "http://vmkvec.ac.in/api/posts",
+            "status_code": 200,
+            "size": 0,
+            "content_type": "discovered",
+            "source": "katana"
+          },
+          {
+            "path": "/openapi.json",
+            "url": "http://vmkvec.ac.in/openapi.json",
+            "status_code": 200,
+            "size": 0,
+            "content_type": "discovered",
+            "source": "katana"
+          },
+          {
+            "path": "/api-docs",
+            "url": "http://vmkvec.ac.in/api-docs",
+            "status_code": 200,
+            "size": 0,
+            "content_type": "discovered",
+            "source": "katana"
+          },
+          {
+            "path": "/api/auth",
+            "url": "http://vmkvec.ac.in/api/auth",
+            "status_code": 200,
+            "size": 0,
+            "content_type": "discovered",
+            "source": "katana"
+          },
+          {
+            "path": "/${this.url}",
+            "url": "http://vmkvec.ac.in/${this.url}",
+            "status_code": 200,
+            "size": 0,
+            "content_type": "discovered",
+            "source": "katana"
+          },
+          {
+            "path": "/favicon.ico",
+            "url": "http://vmkvec.ac.in/favicon.ico",
+            "status_code": 200,
+            "size": 0,
+            "content_type": "discovered",
+            "source": "katana"
+          },
+          {
+            "path": "/assets/img/favicon/favicon-32x32.png",
+            "url": "http://vmkvec.ac.in/assets/img/favicon/favicon-32x32.png",
+            "status_code": 200,
+            "size": 0,
+            "content_type": "discovered",
+            "source": "katana"
+          },
+          {
+            "path": "/assets/img/favicon/safari-pinned-tab.svg",
+            "url": "http://vmkvec.ac.in/assets/img/favicon/safari-pinned-tab.svg",
+            "status_code": 200,
+            "size": 0,
+            "content_type": "discovered",
+            "source": "katana"
+          },
+          {
+            "path": "/api/v2",
+            "url": "http://vmkvec.ac.in/api/v2",
+            "status_code": 200,
+            "size": 0,
+            "content_type": "discovered",
+            "source": "katana"
+          },
+          {
+            "path": "/api/login",
+            "url": "http://vmkvec.ac.in/api/login",
+            "status_code": 200,
+            "size": 0,
+            "content_type": "discovered",
+            "source": "katana"
+          },
+          {
+            "path": "/v1",
+            "url": "http://vmkvec.ac.in/v1",
+            "status_code": 200,
+            "size": 0,
+            "content_type": "discovered",
+            "source": "katana"
+          },
+          {
+            "path": "/api/data",
+            "url": "http://vmkvec.ac.in/api/data",
+            "status_code": 200,
+            "size": 0,
+            "content_type": "discovered",
+            "source": "katana"
+          },
+          {
+            "path": "/assets/img/favicon/favicon-16x16.png",
+            "url": "http://vmkvec.ac.in/assets/img/favicon/favicon-16x16.png",
+            "status_code": 200,
+            "size": 0,
+            "content_type": "discovered",
+            "source": "katana"
+          },
+          {
+            "path": "/assets/img/favicon/apple-touch-icon.png",
+            "url": "http://vmkvec.ac.in/assets/img/favicon/apple-touch-icon.png",
+            "status_code": 200,
+            "size": 0,
+            "content_type": "discovered",
+            "source": "katana"
+          },
+          {
+            "path": "/api/products",
+            "url": "http://vmkvec.ac.in/api/products",
+            "status_code": 200,
+            "size": 0,
+            "content_type": "discovered",
+            "source": "katana"
+          },
+          {
+            "path": "/swagger",
+            "url": "http://vmkvec.ac.in/swagger",
+            "status_code": 200,
+            "size": 0,
+            "content_type": "discovered",
+            "source": "katana"
+          }
+        ],
+        "katana_discovered": 25,
+        "categories": {
+          "admin": [
+            {
+              "path": "/api/login",
+              "url": "http://vmkvec.ac.in/api/login",
+              "status_code": 200,
+              "size": 0,
+              "content_type": "discovered",
+              "source": "katana"
+            }
+          ],
+          "config": [],
+          "backup": [],
+          "api": [
+            {
+              "path": "/api",
+              "url": "http://vmkvec.ac.in/api",
+              "status_code": 200,
+              "size": 0,
+              "content_type": "discovered",
+              "source": "katana"
+            },
+            {
+              "path": "/api.json",
+              "url": "http://vmkvec.ac.in/api.json",
+              "status_code": 200,
+              "size": 0,
+              "content_type": "discovered",
+              "source": "katana"
+            },
+            {
+              "path": "/api/v1",
+              "url": "http://vmkvec.ac.in/api/v1",
+              "status_code": 200,
+              "size": 0,
+              "content_type": "discovered",
+              "source": "katana"
+            },
+            {
+              "path": "/graphql",
+              "url": "http://vmkvec.ac.in/graphql",
+              "status_code": 200,
+              "size": 0,
+              "content_type": "discovered",
+              "source": "katana"
+            },
+            {
+              "path": "/api/users",
+              "url": "http://vmkvec.ac.in/api/users",
+              "status_code": 200,
+              "size": 0,
+              "content_type": "discovered",
+              "source": "katana"
+            },
+            {
+              "path": "/v2",
+              "url": "http://vmkvec.ac.in/v2",
+              "status_code": 200,
+              "size": 0,
+              "content_type": "discovered",
+              "source": "katana"
+            },
+            {
+              "path": "/rest",
+              "url": "http://vmkvec.ac.in/rest",
+              "status_code": 200,
+              "size": 0,
+              "content_type": "discovered",
+              "source": "katana"
+            },
+            {
+              "path": "/api/posts",
+              "url": "http://vmkvec.ac.in/api/posts",
+              "status_code": 200,
+              "size": 0,
+              "content_type": "discovered",
+              "source": "katana"
+            },
+            {
+              "path": "/openapi.json",
+              "url": "http://vmkvec.ac.in/openapi.json",
+              "status_code": 200,
+              "size": 0,
+              "content_type": "discovered",
+              "source": "katana"
+            },
+            {
+              "path": "/api-docs",
+              "url": "http://vmkvec.ac.in/api-docs",
+              "status_code": 200,
+              "size": 0,
+              "content_type": "discovered",
+              "source": "katana"
+            },
+            {
+              "path": "/api/auth",
+              "url": "http://vmkvec.ac.in/api/auth",
+              "status_code": 200,
+              "size": 0,
+              "content_type": "discovered",
+              "source": "katana"
+            },
+            {
+              "path": "/api/v2",
+              "url": "http://vmkvec.ac.in/api/v2",
+              "status_code": 200,
+              "size": 0,
+              "content_type": "discovered",
+              "source": "katana"
+            },
+            {
+              "path": "/v1",
+              "url": "http://vmkvec.ac.in/v1",
+              "status_code": 200,
+              "size": 0,
+              "content_type": "discovered",
+              "source": "katana"
+            },
+            {
+              "path": "/api/data",
+              "url": "http://vmkvec.ac.in/api/data",
+              "status_code": 200,
+              "size": 0,
+              "content_type": "discovered",
+              "source": "katana"
+            },
+            {
+              "path": "/api/products",
+              "url": "http://vmkvec.ac.in/api/products",
+              "status_code": 200,
+              "size": 0,
+              "content_type": "discovered",
+              "source": "katana"
+            }
+          ],
+          "content": [],
+          "other": [
+            {
+              "path": "/styles.f19891a7a806328f.css",
+              "url": "http://vmkvec.ac.in/styles.f19891a7a806328f.css",
+              "status_code": 200,
+              "size": 0,
+              "content_type": "discovered",
+              "source": "katana"
+            },
+            {
+              "path": "/docs",
+              "url": "http://vmkvec.ac.in/docs",
+              "status_code": 200,
+              "size": 0,
+              "content_type": "discovered",
+              "source": "katana"
+            },
+            {
+              "path": "/${this.url}",
+              "url": "http://vmkvec.ac.in/${this.url}",
+              "status_code": 200,
+              "size": 0,
+              "content_type": "discovered",
+              "source": "katana"
+            },
+            {
+              "path": "/favicon.ico",
+              "url": "http://vmkvec.ac.in/favicon.ico",
+              "status_code": 200,
+              "size": 0,
+              "content_type": "discovered",
+              "source": "katana"
+            },
+            {
+              "path": "/assets/img/favicon/favicon-32x32.png",
+              "url": "http://vmkvec.ac.in/assets/img/favicon/favicon-32x32.png",
+              "status_code": 200,
+              "size": 0,
+              "content_type": "discovered",
+              "source": "katana"
+            },
+            {
+              "path": "/assets/img/favicon/safari-pinned-tab.svg",
+              "url": "http://vmkvec.ac.in/assets/img/favicon/safari-pinned-tab.svg",
+              "status_code": 200,
+              "size": 0,
+              "content_type": "discovered",
+              "source": "katana"
+            },
+            {
+              "path": "/assets/img/favicon/favicon-16x16.png",
+              "url": "http://vmkvec.ac.in/assets/img/favicon/favicon-16x16.png",
+              "status_code": 200,
+              "size": 0,
+              "content_type": "discovered",
+              "source": "katana"
+            },
+            {
+              "path": "/assets/img/favicon/apple-touch-icon.png",
+              "url": "http://vmkvec.ac.in/assets/img/favicon/apple-touch-icon.png",
+              "status_code": 200,
+              "size": 0,
+              "content_type": "discovered",
+              "source": "katana"
+            },
+            {
+              "path": "/swagger",
+              "url": "http://vmkvec.ac.in/swagger",
+              "status_code": 200,
+              "size": 0,
+              "content_type": "discovered",
+              "source": "katana"
+            }
+          ]
+        }
+      },
+      "security_headers": {
+        "url": "https://vmkvec.ac.in/",
+        "status_code": 200,
+        "headers_found": [],
+        "headers_missing": [
+          {
+            "name": "X-Frame-Options",
+            "description": "Clickjacking protection",
+            "risk": "High",
+            "recommendation": "Set to 'DENY' or 'SAMEORIGIN' to prevent clickjacking attacks",
+            "status": "missing"
+          },
+          {
+            "name": "Content-Security-Policy",
+            "description": "XSS and data injection protection",
+            "risk": "Critical",
+            "recommendation": "Implement strict CSP to prevent XSS and data injection attacks",
+            "status": "missing"
+          },
+          {
+            "name": "Strict-Transport-Security",
+            "description": "HTTPS enforcement (HSTS)",
+            "risk": "High",
+            "recommendation": "Force HTTPS connections with 'max-age=31536000; includeSubDomains; preload'",
+            "status": "missing"
+          },
+          {
+            "name": "X-Content-Type-Options",
+            "description": "MIME sniffing protection",
+            "risk": "Medium",
+            "recommendation": "Set to 'nosniff' to prevent MIME type sniffing",
+            "status": "missing"
+          },
+          {
+            "name": "Referrer-Policy",
+            "description": "Referrer information control",
+            "risk": "Low",
+            "recommendation": "Set to 'strict-origin-when-cross-origin' or 'no-referrer'",
+            "status": "missing"
+          },
+          {
+            "name": "Permissions-Policy",
+            "description": "Browser feature access control",
+            "risk": "Medium",
+            "recommendation": "Restrict access to sensitive browser features",
+            "status": "missing"
+          },
+          {
+            "name": "X-XSS-Protection",
+            "description": "Legacy XSS filter (deprecated but still useful)",
+            "risk": "Low",
+            "recommendation": "Set to '1; mode=block' for legacy browser protection",
+            "status": "missing"
+          },
+          {
+            "name": "Cache-Control",
+            "description": "Caching behavior control",
+            "risk": "Low",
+            "recommendation": "Use 'no-store, no-cache' for sensitive pages",
+            "status": "missing"
+          }
+        ],
+        "total_score": 0,
+        "max_score": 80,
+        "security_grade": "F"
+      },
+      "scan_date": "2026-08-29 12:31:46",
+      "message": "Analysis completed for vmkvec.ac.in",
+      "data": {
+        "risk_score": 80,
+        "vulnerabilities_found": 35,
+        "scan_date": "2026-08-29"
+      },
+      "ai_analysis": {
+        "risk_level": "High",
+        "risk_score": 54,
+        "risk_summary": "Risk model (weighted findings): 27/50 points => 54%. Top factors: Sensitive directories discovered (+5), High-risk ports exposed (FTP/Telnet) (+5), Missing Content-Security-Policy (+5), Missing Strict-Transport-Security (+5). The website exhibits a high risk profile primarily due to critical security header misconfigurations (Grade F, 0%) and numerous open ports, including services like FTP, SMTP, POP3, IMAP, and RDP. While a WAF is detected and no direct XSS or SQLi vulnerabilities were found, the lack of fundamental security headers significantly increases the attack surface for client-side and network-based attacks.",
+        "most_likely_attacks": [
+          {
+            "attack_type": "Clickjacking",
+            "probability": "High",
+            "reason": "Absence of X-Frame-Options header makes the site vulnerable to being embedded in malicious frames."
+          },
+          {
+            "attack_type": "Cross-Site Scripting (XSS)",
+            "probability": "High",
+            "reason": "Lack of Content-Security-Policy (CSP) allows injection of malicious scripts if other input validation fails."
+          },
+          {
+            "attack_type": "Man-in-the-Middle (MITM) Attacks",
+            "probability": "High",
+            "reason": "Missing Strict-Transport-Security (HSTS) header allows downgrade attacks and insecure HTTP connections."
+          },
+          {
+            "attack_type": "Brute-Force Attacks",
+            "probability": "Medium",
+            "reason": "Multiple open services (FTP, SMTP, POP3, IMAP, RDP) are common targets for credential stuffing and brute-force attempts."
+          },
+          {
+            "attack_type": "Service Exploitation",
+            "probability": "Medium",
+            "reason": "Open services like Microsoft FTP and MailEnable could be vulnerable to known exploits if not regularly patched and securely configured."
+          }
+        ],
+        "port_analysis": [
+          {
+            "port": 21,
+            "service": "ftp",
+            "version": "v220 Microsoft FTP Service",
+            "security_status": "Vulnerable",
+            "explanation": "FTP often transmits credentials in cleartext, posing a risk of interception. Microsoft FTP services may have known vulnerabilities.",
+            "recommendation": "Disable if not essential; otherwise, enforce FTPS/SFTP and strong authentication."
+          },
+          {
+            "port": 25,
+            "service": "smtp",
+            "version": "v220 VMI1535340.home ESMTP MailEnable Service, Version: 10.59",
+            "security_status": "Vulnerable",
+            "explanation": "SMTP services can be abused for spam relay or information gathering. MailEnable version might have known vulnerabilities.",
+            "recommendation": "Secure SMTP configuration, prevent open relay, ensure latest patches, and monitor for abuse."
+          },
+          {
+            "port": 80,
+            "service": "http",
+            "version": "vMicrosoft-IIS/10.0",
+            "security_status": "Vulnerable",
+            "explanation": "HTTP traffic is unencrypted, exposing data to eavesdropping. IIS 10.0 should be securely configured.",
+            "recommendation": "Enforce HTTP to HTTPS redirection for all traffic to ensure encrypted communication."
+          },
+          {
+            "port": 3389,
+            "service": "ms-wbt-server",
+            "version": "Version detection unavailable",
+            "security_status": "Vulnerable",
+            "explanation": "Remote Desktop Protocol (RDP) is a frequent target for brute-force attacks and exploits due to its remote access nature.",
+            "recommendation": "Restrict RDP access to trusted IPs only, use strong passwords, and consider VPN for access."
+          },
+          {
+            "port": 110,
+            "service": "pop3",
+            "version": "v+OK Welcome to MailEnable POP3 Server",
+            "security_status": "Vulnerable",
+            "explanation": "POP3 often transmits credentials in cleartext. MailEnable POP3 server could be vulnerable if outdated or misconfigured.",
+            "recommendation": "Disable if not essential; otherwise, enforce POP3S and strong authentication, ensure patches."
+          }
+        ],
+        "vulnerabilities": [
+          {
+            "title": "Missing Content-Security-Policy (CSP)",
+            "severity": "High",
+            "description": "The absence of a Content-Security-Policy header increases the risk of Cross-Site Scripting (XSS) attacks by allowing arbitrary script execution.",
+            "attack_method": "Injecting malicious scripts into web pages, bypassing default browser protections.",
+            "impact": "Data theft, session hijacking, defacement, malware distribution.",
+            "fix": "Implement a strong CSP header to restrict script sources and other content types."
+          },
+          {
+            "title": "Missing Strict-Transport-Security (HSTS)",
+            "severity": "High",
+            "description": "The lack of HSTS allows users to connect over insecure HTTP, making them vulnerable to Man-in-the-Middle (MITM) attacks and SSL stripping.",
+            "attack_method": "Downgrading connections to HTTP, intercepting traffic, or serving malicious content.",
+            "impact": "Eavesdropping, data modification, credential theft.",
+            "fix": "Implement the Strict-Transport-Security header with an appropriate max-age directive."
+          },
+          {
+            "title": "Missing X-Frame-Options Header",
+            "severity": "Medium",
+            "description": "The absence of the X-Frame-Options header makes the website susceptible to clickjacking attacks, where the site can be embedded in an iframe.",
+            "attack_method": "Overlaying malicious content on the legitimate site to trick users into clicking hidden elements.",
+            "impact": "Unauthorized actions, data leakage, user interface deception.",
+            "fix": "Implement the X-Frame-Options header with 'DENY' or 'SAMEORIGIN' directives."
+          },
+          {
+            "title": "Insecure Open FTP Service",
+            "severity": "Medium",
+            "description": "An open FTP service (Microsoft FTP Service) often transmits credentials in cleartext and may expose files, increasing data breach risk.",
+            "attack_method": "Brute-forcing credentials, sniffing network traffic, exploiting service vulnerabilities.",
+            "impact": "Unauthorized file access, data modification, system compromise.",
+            "fix": "Disable FTP if not critical, or secure with FTPS/SFTP, strong authentication, and IP restrictions."
+          },
+          {
+            "title": "Open Remote Desktop Protocol (RDP) Port",
+            "severity": "Medium",
+            "description": "Port 3389 (RDP) is open, making the server a target for brute-force attacks and potential exploitation of RDP vulnerabilities.",
+            "attack_method": "Brute-forcing RDP credentials, exploiting known RDP vulnerabilities (e.g., BlueKeep).",
+            "impact": "Unauthorized remote access, system compromise, data theft.",
+            "fix": "Restrict RDP access to a whitelist of IP addresses or use a VPN for access; ensure strong, unique passwords."
+          }
+        ],
+        "security_recommendations": [
+          {
+            "category": "Security Headers",
+            "priority": "Critical",
+            "recommendation": "Implement all critical security headers (CSP, HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy) to improve client-side security.",
+            "implementation": "Configure web server (IIS) to send Content-Security-Policy, Strict-Transport-Security, X-Frame-Options, X-Content-Type-Options, and Referrer-Policy headers with appropriate directives."
+          },
+          {
+            "category": "Port Management",
+            "priority": "High",
+            "recommendation": "Review and restrict access to all open ports. Disable unnecessary services and implement strict firewall rules for essential ones.",
+            "implementation": "Identify all required services. For non-essential ports (e.g., FTP, POP3), disable them. For essential services (e.g., RDP, SMTP), restrict access to trusted IP ranges."
+          },
+          {
+            "category": "Service Hardening",
+            "priority": "High",
+            "recommendation": "Secure all detected services (FTP, SMTP, POP3, IMAP, RDP) by ensuring they are patched, configured securely, and use strong authentication.",
+            "implementation": "Apply latest security patches to MailEnable and Microsoft FTP. Enforce strong, unique passwords and consider multi-factor authentication where possible for all services."
+          },
+          {
+            "category": "HTTPS Enforcement",
+            "priority": "Medium",
+            "recommendation": "Ensure all HTTP traffic is automatically redirected to HTTPS to guarantee encrypted communication and protect user data.",
+            "implementation": "Configure IIS to enforce a permanent (301) redirect from HTTP (Port 80) to HTTPS (Port 443) for the entire website."
+          },
+          {
+            "category": "Software Updates",
+            "priority": "Medium",
+            "recommendation": "Regularly update and patch all server software, including IIS, MailEnable, and the underlying operating system, to mitigate known vulnerabilities.",
+            "implementation": "Establish a regular patching schedule. Monitor security advisories for Microsoft products (IIS, Windows) and MailEnable to apply updates promptly."
+          }
+        ],
+        "compliance_notes": "The 'F' grade for security headers indicates a significant failure in meeting baseline security configurations often required by compliance standards (e.g., PCI DSS, GDPR). The numerous open ports also present a larger attack surface that could lead to non-compliance if not properly secured and monitored.",
+        "risk_model": {
+          "model": "weighted_findings_v1",
+          "points_obtained": 27,
+          "points_max": 50,
+          "factors": [
+            "Sensitive directories discovered (+5)",
+            "High-risk ports exposed (FTP/Telnet) (+5)",
+            "Missing Content-Security-Policy (+5)",
+            "Missing Strict-Transport-Security (+5)",
+            "Missing X-Frame-Options (+3)",
+            "Missing Referrer-Policy (+2)",
+            "Missing X-Content-Type-Options (+2)"
+          ],
+          "weights": {
+            "sqli_confirmed": 9,
+            "xss_confirmed": 8,
+            "no_waf": 6,
+            "missing_csp": 5,
+            "missing_hsts": 5,
+            "sensitive_directories": 5,
+            "high_risk_ports": 5,
+            "missing_x_frame_options": 3,
+            "missing_referrer_policy": 2,
+            "missing_x_content_type_options": 2
+          }
+        }
+      }
+    }
+  },
+  {
     "scan_id": "b577b495-05ff-4abc-86e0-948f5e00bde8",
     "url": "https://collegecircle.app/",
     "hostname": "cdn-185-199-108-153.github.com",

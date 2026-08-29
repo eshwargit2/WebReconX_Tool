@@ -159,7 +159,7 @@ export default function IssuesRecommendations({ data }) {
                 Gemini API free tier limits reached (20 requests/day).
               </p>
               <p className="text-slate-400 text-xs leading-relaxed max-w-md mx-auto">
-                The scanner has compiled target results successfully. Setup your API Key in the settings to activate AI reports.
+                The scanner has compiled target results successfully. Please check back later or verify your backend AI configuration.
               </p>
             </>
           ) : (
