@@ -33,7 +33,6 @@ const ScanOptionsModal = ({ isOpen, onClose, onConfirm, url }) => {
       name: 'Domain Lookup',
       description: 'Get domain registration information',
       icon: Globe,
-      color: 'cyan',
       recommended: true
     },
     {
@@ -41,7 +40,6 @@ const ScanOptionsModal = ({ isOpen, onClose, onConfirm, url }) => {
       name: 'Port Scanning',
       description: 'Scan for open ports and services',
       icon: Shield,
-      color: 'blue',
       recommended: true
     },
     {
@@ -49,7 +47,6 @@ const ScanOptionsModal = ({ isOpen, onClose, onConfirm, url }) => {
       name: 'WAF Detection',
       description: 'Check for Web Application Firewall',
       icon: Shield,
-      color: 'purple',
       recommended: true
     },
     {
@@ -57,7 +54,6 @@ const ScanOptionsModal = ({ isOpen, onClose, onConfirm, url }) => {
       name: 'Technology Detection',
       description: 'Identify web technologies and frameworks',
       icon: Shield,
-      color: 'green',
       recommended: true
     },
     {
@@ -65,7 +61,6 @@ const ScanOptionsModal = ({ isOpen, onClose, onConfirm, url }) => {
       name: 'XSS Vulnerability Test',
       description: 'Test for Cross-Site Scripting attacks',
       icon: Bug,
-      color: 'orange',
       recommended: false
     },
     {
@@ -73,7 +68,6 @@ const ScanOptionsModal = ({ isOpen, onClose, onConfirm, url }) => {
       name: 'SQL Injection Test',
       description: 'Test for SQL injection vulnerabilities',
       icon: Database,
-      color: 'red',
       recommended: false
     },
     {
@@ -81,7 +75,6 @@ const ScanOptionsModal = ({ isOpen, onClose, onConfirm, url }) => {
       name: 'Directory Enumeration',
       description: 'Scan for exposed directories (200 OK status)',
       icon: FolderOpen,
-      color: 'yellow',
       recommended: false
     },
     {
@@ -89,7 +82,6 @@ const ScanOptionsModal = ({ isOpen, onClose, onConfirm, url }) => {
       name: 'Security Headers Analysis',
       description: 'Check HTTP security headers configuration',
       icon: ShieldCheck,
-      color: 'green',
       recommended: false
     }
   ];
@@ -98,27 +90,27 @@ const ScanOptionsModal = ({ isOpen, onClose, onConfirm, url }) => {
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-slate-800 rounded-xl border border-slate-700 shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+      <div className="bg-[#131620] rounded-2xl border border-slate-850 shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto animate-fadeIn">
         {/* Header */}
-        <div className="sticky top-0 bg-slate-800 border-b border-slate-700 p-6 flex items-center justify-between">
+        <div className="sticky top-0 bg-[#131620]/95 backdrop-blur-md border-b border-slate-800/80 p-6 flex items-center justify-between z-10">
           <div>
-            <h2 className="text-2xl font-bold text-white flex items-center gap-2">
-              <Shield className="w-6 h-6 text-cyan-400" />
+            <h2 className="text-xl font-bold text-white flex items-center gap-2">
+              <Shield className="w-5 h-5 text-[#ff5536]" />
               Select Security Tests
             </h2>
-            <p className="text-sm text-slate-400 mt-1">
-              Choose which security tests to run on: <span className="text-cyan-400 font-mono">{url}</span>
+            <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">
+              Configure parameters to run on target: <span className="text-[#ff5536] font-mono break-all">{url}</span>
             </p>
           </div>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-slate-700 rounded-lg transition-colors"
+            className="p-1.5 hover:bg-slate-800 rounded-lg transition"
           >
-            <X className="w-5 h-5 text-slate-400" />
+            <X className="w-5 h-5 text-slate-400 hover:text-white" />
           </button>
         </div>
 
-        {/* Content */}
+        {/* Content list */}
         <div className="p-6 space-y-3">
           {tests.map((test) => {
             const IconComponent = test.icon;
@@ -128,46 +120,46 @@ const ScanOptionsModal = ({ isOpen, onClose, onConfirm, url }) => {
               <button
                 key={test.id}
                 onClick={() => toggleTest(test.id)}
-                className={`w-full text-left p-4 rounded-lg border-2 transition-all ${
+                className={`w-full text-left p-4 rounded-xl border transition-all duration-300 ${
                   isSelected
-                    ? 'border-cyan-500 bg-cyan-500/10'
-                    : 'border-slate-700 bg-slate-900/50 hover:border-slate-600'
+                    ? 'border-[#ff5536] bg-[#ff5536]/5'
+                    : 'border-slate-800 bg-[#0d0f15]/50 hover:border-slate-700'
                 }`}
               >
                 <div className="flex items-start gap-4">
                   <div className={`p-2 rounded-lg ${
-                    isSelected ? 'bg-cyan-500/20' : 'bg-slate-700/50'
+                    isSelected ? 'bg-[#ff5536]/15' : 'bg-slate-800/50'
                   }`}>
                     <IconComponent className={`w-5 h-5 ${
-                      isSelected ? 'text-cyan-400' : 'text-slate-400'
+                      isSelected ? 'text-[#ff5536]' : 'text-slate-500'
                     }`} />
                   </div>
                   
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
-                      <h3 className={`font-semibold ${
+                      <h3 className={`font-semibold text-sm ${
                         isSelected ? 'text-white' : 'text-slate-300'
                       }`}>
                         {test.name}
                       </h3>
                       {test.recommended && (
-                        <span className="text-xs px-2 py-0.5 bg-green-500/20 text-green-400 rounded-full">
+                        <span className="text-[10px] px-2 py-0.5 bg-green-500/10 text-green-400 border border-green-500/20 rounded-full font-bold">
                           Recommended
                         </span>
                       )}
                     </div>
-                    <p className="text-sm text-slate-400 mt-1">
+                    <p className="text-xs text-slate-500 mt-1 leading-relaxed">
                       {test.description}
                     </p>
                   </div>
 
-                  <div className={`mt-1 w-5 h-5 rounded border-2 flex items-center justify-center ${
+                  <div className={`mt-1 w-5 h-5 rounded border-2 flex items-center justify-center transition-all duration-300 ${
                     isSelected
-                      ? 'bg-cyan-500 border-cyan-500'
-                      : 'border-slate-600'
+                      ? 'bg-[#ff5536] border-[#ff5536]'
+                      : 'border-slate-700'
                   }`}>
                     {isSelected && (
-                      <CheckCircle className="w-4 h-4 text-white" />
+                      <CheckCircle className="w-3.5 h-3.5 text-white" />
                     )}
                   </div>
                 </div>
@@ -176,22 +168,22 @@ const ScanOptionsModal = ({ isOpen, onClose, onConfirm, url }) => {
           })}
         </div>
 
-        {/* Footer */}
-        <div className="sticky bottom-0 bg-slate-800 border-t border-slate-700 p-6 flex items-center justify-between">
-          <div className="text-sm text-slate-400">
-            <span className="font-semibold text-white">{selectedCount}</span> test{selectedCount !== 1 ? 's' : ''} selected
+        {/* Footer actions */}
+        <div className="sticky bottom-0 bg-[#131620] border-t border-slate-800/80 p-6 flex items-center justify-between">
+          <div className="text-xs text-slate-400 font-semibold uppercase tracking-wider">
+            <span className="text-white font-bold">{selectedCount}</span> active {selectedCount !== 1 ? 'scanners' : 'scanner'}
           </div>
           <div className="flex gap-3">
             <button
               onClick={onClose}
-              className="px-6 py-2.5 bg-slate-700 hover:bg-slate-600 text-white rounded-lg font-semibold transition"
+              className="px-5 py-2.5 bg-slate-900 border border-slate-800 hover:border-slate-750 text-slate-300 rounded-xl font-bold transition text-xs cursor-pointer"
             >
               Cancel
             </button>
             <button
               onClick={handleConfirm}
               disabled={selectedCount === 0}
-              className="px-6 py-2.5 bg-cyan-600 hover:bg-cyan-700 disabled:bg-slate-700 disabled:cursor-not-allowed text-white rounded-lg font-semibold transition"
+              className="px-6 py-2.5 bg-[#ff5536] hover:bg-[#e04527] disabled:bg-slate-800 disabled:text-slate-600 disabled:border-slate-800 text-white rounded-xl font-bold transition text-xs flex items-center justify-center gap-2 cursor-pointer shadow-[0_4px_15px_rgba(255,85,54,0.15)]"
             >
               Start Scan
             </button>

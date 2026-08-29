@@ -1,4 +1,4 @@
-import { Loader2, Shield, Search, Globe, Lock, Bug, Database, FileText, FileCheck, FolderOpen, ShieldCheck } from "lucide-react"
+import { Loader2, Shield, Search, Globe, Lock, Bug, Database, FileText, FolderOpen, ShieldCheck } from "lucide-react"
 
 export default function LoadingSection({ isLoading, currentOperation = "Initializing scan...", progress = 0, selectedTests = null }) {
   if (!isLoading) return null
@@ -26,7 +26,6 @@ export default function LoadingSection({ isLoading, currentOperation = "Initiali
 
   // Calculate progress based on current operation
   const calculateProgress = () => {
-    // If explicit progress is provided and valid, use it
     if (progress > 0 && progress <= 100) return progress;
     
     let completedWeight = 0;
@@ -34,17 +33,14 @@ export default function LoadingSection({ isLoading, currentOperation = "Initiali
       currentOperation.toLowerCase().includes(s.label.toLowerCase())
     );
     
-    if (currentStepIndex === -1) return 5; // Show minimal progress if no match
+    if (currentStepIndex === -1) return 5;
     
-    // Add weight of all completed steps
     for (let i = 0; i < currentStepIndex; i++) {
       completedWeight += scanSteps[i].weight;
     }
     
-    // Add half weight of current step
     completedWeight += scanSteps[currentStepIndex].weight / 2;
     
-    // Convert to percentage based on total weight
     return Math.min(Math.round((completedWeight / totalWeight) * 100), 95);
   };
 
@@ -59,111 +55,111 @@ export default function LoadingSection({ isLoading, currentOperation = "Initiali
   const currentProgress = calculateProgress();
 
   return (
-    <div className="fixed inset-0 bg-slate-950/90 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 bg-[#0d0f15]/95 backdrop-blur-md z-50 flex items-center justify-center p-4">
       <div className="max-w-md w-full max-h-[90vh] overflow-hidden flex flex-col">
-        <div className="rounded-lg bg-slate-800/90 border border-slate-700/50 backdrop-blur overflow-y-auto">
+        <div className="rounded-2xl bg-[#131620] border border-slate-850 shadow-2xl overflow-y-auto">
           <div className="p-8">
-          {/* Animated Logo/Icon */}
-          <div className="flex justify-center mb-8">
-            <div className="relative">
-              <Loader2 size={64} className="text-cyan-400 animate-spin" />
-              <div className="absolute inset-0 flex items-center justify-center">
-                <Shield size={32} className="text-cyan-300 animate-pulse" />
+            {/* Animated Logo/Icon */}
+            <div className="flex justify-center mb-8">
+              <div className="relative">
+                <Loader2 size={64} className="text-[#ff5536] animate-spin" />
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <Shield size={28} className="text-[#ff5536]/80 animate-pulse" />
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* Title */}
-          <h2 className="text-2xl font-bold text-white text-center mb-2">
-            Analyzing Website Security
-          </h2>
-          <p className="text-slate-400 text-center text-sm mb-4">
-            {currentOperation}
-          </p>
+            {/* Title */}
+            <h2 className="text-xl font-bold text-white text-center mb-2">
+              Analyzing Website Security
+            </h2>
+            <p className="text-xs text-slate-400 text-center mb-5 tracking-wide">
+              {currentOperation}
+            </p>
 
-          {/* Progress Bar with Percentage */}
-          <div className="mb-6">
-            <div className="flex justify-between items-center mb-2">
-              <span className="text-xs text-slate-400">Overall Progress</span>
-              <span className="text-sm font-bold text-cyan-400">{Math.round(currentProgress)}%</span>
-            </div>
-            <div className="h-2 bg-slate-700 rounded-full overflow-hidden">
-              <div 
-                className="h-full bg-gradient-to-r from-cyan-500 via-blue-500 to-cyan-500 rounded-full transition-all duration-500 ease-out relative"
-                style={{ width: `${currentProgress}%` }}
-              >
-                <div className="absolute inset-0 bg-white/20 animate-pulse"></div>
+            {/* Progress Bar with Percentage */}
+            <div className="mb-6">
+              <div className="flex justify-between items-center mb-2">
+                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Overall Progress</span>
+                <span className="text-sm font-bold text-[#ff5536]">{Math.round(currentProgress)}%</span>
               </div>
-            </div>
-          </div>
-
-          {/* Progress Steps - Scrollable */}
-          <div className="space-y-3 mb-6 max-h-64 overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-slate-600 scrollbar-track-slate-800">
-            {scanSteps.map((step, idx) => {
-              const IconComponent = step.icon
-              const isActive = currentOperation.toLowerCase().includes(step.label.toLowerCase())
-              const isCompleted = isStepCompleted(step.label)
-              
-              return (
-                <div
-                  key={idx}
-                  className={`flex items-center gap-3 p-2.5 rounded-lg transition-all ${
-                    isActive ? 'bg-cyan-500/20 border border-cyan-500/50' : 
-                    isCompleted ? 'bg-green-500/10 border border-green-500/30' :
-                    'bg-slate-700/20 border border-slate-700/30'
-                  }`}
+              <div className="h-1.5 bg-slate-850 rounded-full overflow-hidden">
+                <div 
+                  className="h-full bg-gradient-to-r from-[#ff5536] via-[#ff6b50] to-[#ff5536] rounded-full transition-all duration-500 ease-out relative"
+                  style={{ width: `${currentProgress}%` }}
                 >
-                  <div className={`p-2 rounded-full ${
-                    isActive ? 'bg-cyan-500/30' : 
-                    isCompleted ? 'bg-green-500/30' :
-                    'bg-slate-700/30'
-                  }`}>
-                    <IconComponent size={18} className={
-                      isActive ? 'text-cyan-300 animate-pulse' : 
-                      isCompleted ? 'text-green-400' :
-                      'text-slate-500'
-                    } />
-                  </div>
-                  <div className="flex-1">
-                    <span className={`text-sm block ${
-                      isActive ? 'text-white font-semibold' : 
-                      isCompleted ? 'text-green-400' :
-                      'text-slate-500'
+                  <div className="absolute inset-0 bg-white/10 animate-pulse"></div>
+                </div>
+              </div>
+            </div>
+
+            {/* Progress Steps - Scrollable */}
+            <div className="space-y-2 mb-6 max-h-60 overflow-y-auto pr-1">
+              {scanSteps.map((step, idx) => {
+                const IconComponent = step.icon
+                const isActive = currentOperation.toLowerCase().includes(step.label.toLowerCase())
+                const isCompleted = isStepCompleted(step.label)
+                
+                return (
+                  <div
+                    key={idx}
+                    className={`flex items-center gap-3 p-3 rounded-xl border transition-all duration-300 ${
+                      isActive ? 'bg-[#ff5536]/10 border-[#ff5536]/30' : 
+                      isCompleted ? 'bg-green-500/5 border-green-500/20' :
+                      'bg-[#0d0f15]/40 border-slate-900'
+                    }`}
+                  >
+                    <div className={`p-1.5 rounded-lg ${
+                      isActive ? 'bg-[#ff5536]/20' : 
+                      isCompleted ? 'bg-green-500/20' :
+                      'bg-slate-900/60'
                     }`}>
-                      {step.label}
-                    </span>
-                    {isActive && step.isAI && (
-                      <span className="text-xs text-blue-400 block mt-0.5">
-                        Using Gemini AI...
+                      <IconComponent size={16} className={
+                        isActive ? 'text-[#ff5536] animate-pulse' : 
+                        isCompleted ? 'text-green-400' :
+                        'text-slate-650'
+                      } />
+                    </div>
+                    <div className="flex-1">
+                      <span className={`text-xs block ${
+                        isActive ? 'text-white font-bold' : 
+                        isCompleted ? 'text-green-400/80 font-medium' :
+                        'text-slate-500'
+                      }`}>
+                        {step.label}
                       </span>
+                      {isActive && step.isAI && (
+                        <span className="text-[10px] text-[#ff5536] block mt-0.5 animate-pulse font-mono">
+                          Invoking Google Gemini AI Models...
+                        </span>
+                      )}
+                    </div>
+                    {isActive && (
+                      <Loader2 size={14} className="text-[#ff5536] animate-spin" />
+                    )}
+                    {isCompleted && (
+                      <span className="text-green-400 text-xs font-bold">✓</span>
                     )}
                   </div>
-                  {isActive && (
-                    <Loader2 size={16} className="text-cyan-400 animate-spin" />
-                  )}
-                  {isCompleted && (
-                    <span className="text-green-400 text-xs font-bold">✓</span>
-                  )}
-                </div>
-              )
-            })}
-          </div>
-
-          {/* Status Message */}
-          <div className="text-center">
-            <div className="flex items-center justify-center gap-2 text-xs text-slate-400">
-              <span className="animate-pulse">●</span>
-              <span>Scanning in progress...</span>
+                )
+              })}
             </div>
-            {currentOperation.toLowerCase().includes('ai') && (
-              <div className="mt-3 p-3 bg-blue-500/10 border border-blue-500/30 rounded-lg">
-                <p className="text-xs text-blue-300 font-semibold flex items-center justify-center gap-2">
-                  <Loader2 size={14} className="animate-spin" />
-                  AI is analyzing security data... This may take 30-60 seconds
-                </p>
+
+            {/* Status Message */}
+            <div className="text-center pt-2">
+              <div className="flex items-center justify-center gap-2 text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
+                <span className="animate-pulse text-[#ff5536]">●</span>
+                <span>Security audit executing</span>
               </div>
-            )}
-          </div>
+              {currentOperation.toLowerCase().includes('ai') && (
+                <div className="mt-3.5 p-3.5 bg-[#ff5536]/5 border border-[#ff5536]/25 rounded-xl">
+                  <p className="text-[11px] text-[#ff5536] font-medium flex items-center justify-center gap-2 leading-relaxed">
+                    <Loader2 size={12} className="animate-spin" />
+                    Analyzing scan metadata. Estimating attack scenarios...
+                  </p>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>

@@ -1,8 +1,13 @@
 import React, { useState } from 'react';
-import { Book, ChevronDown, ChevronRight, AlertTriangle, CheckCircle, Shield, Search, Database, Globe, FolderOpen, Info } from 'lucide-react';
+import { Book, ChevronDown, ChevronRight, AlertTriangle, Shield, Search, Database, Globe, FolderOpen, Info, Zap, Wrench } from 'lucide-react';
 
 const Documentation = () => {
-  const [expandedSections, setExpandedSections] = useState({});
+  const [expandedSections, setExpandedSections] = useState({
+    quickstart: true,
+    features: false,
+    websites: false,
+    troubleshoot: false
+  });
 
   const toggleSection = (section) => {
     setExpandedSections(prev => ({
@@ -12,42 +17,45 @@ const Documentation = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-slate-100 p-6">
-      <div className="max-w-5xl mx-auto">
+    <div className="min-h-screen bg-[#0b0d13] text-slate-100 p-6 animate-fadeIn">
+      <div className="max-w-4xl mx-auto space-y-8">
+        
         {/* Header */}
-        <div className="mb-8">
-          <div className="flex items-center gap-3 mb-4">
-            <Book className="w-10 h-10 text-cyan-400" />
-            <h1 className="text-4xl font-bold bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
-              Documentation
-            </h1>
+        <div className="mb-8 flex items-center gap-4 border-b border-slate-800/80 pb-6">
+          <div className="p-3 bg-[#ff5536]/10 rounded-2xl border border-[#ff5536]/25">
+            <Book className="w-8 h-8 text-[#ff5536]" />
           </div>
-          <p className="text-slate-400 text-lg">
-            Complete guide to using WebReconX - Web Security Analysis Tool
-          </p>
+          <div>
+            <h1 className="text-3xl font-extrabold text-white tracking-tight flex items-center gap-2">
+              <span>Security Documentation</span>
+            </h1>
+            <p className="text-xs text-slate-500 font-bold uppercase tracking-wider mt-1">
+              Complete Reference Guide & Audit Methodologies
+            </p>
+          </div>
         </div>
 
         {/* Quick Start */}
         <Section 
           title="Quick Start Guide" 
-          icon={<Info className="w-5 h-5" />}
+          icon={<Info className="w-4 h-4" />}
           expanded={expandedSections['quickstart']}
           onToggle={() => toggleSection('quickstart')}
         >
-          <div className="space-y-4">
-            <h3 className="text-xl font-semibold text-cyan-400">Getting Started</h3>
-            <ol className="space-y-3 list-decimal list-inside text-slate-300">
-              <li>Enter a website URL in the search box</li>
-              <li>Click "Scan Options" to select tests to run</li>
-              <li>Click "Start Scan" to begin analysis</li>
-              <li>Review results in different sections</li>
+          <div className="space-y-4 text-xs">
+            <h3 className="text-sm font-bold text-white uppercase tracking-wider">Diagnostic Workflow</h3>
+            <ol className="space-y-3 list-decimal list-inside text-slate-400">
+              <li>Specify your target domain in the homepage input bar (e.g. <code className="text-[#ff5536] font-mono font-bold">testphp.vulnweb.com</code>)</li>
+              <li>Toggle parameters inside the <strong className="text-white">Security Tests Modal</strong> to configure scans</li>
+              <li>Trigger <strong className="text-white">Start Scan</strong> to run automated diagnostics</li>
+              <li>Examine AI-generated mitigation reports and predicted attack scenario files</li>
             </ol>
             
-            <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-4 mt-4">
-              <h4 className="font-semibold text-blue-400 mb-2">💡 Pro Tip</h4>
-              <p className="text-slate-300">
-                For SQL Injection testing, always include the full URL with parameters:<br/>
-                <code className="text-cyan-400">http://testphp.vulnweb.com/listproducts.php?cat=1</code>
+            <div className="bg-[#ff5536]/5 border border-[#ff5536]/20 rounded-xl p-4 mt-4">
+              <h4 className="font-bold text-[#ff5536] uppercase tracking-wide text-[10px] mb-1">💡 Advanced Parameter Target</h4>
+              <p className="text-slate-400 leading-relaxed">
+                For database injection testing, always target parameterized endpoints:<br/>
+                <code className="text-[#ff5536] font-mono font-bold">http://testphp.vulnweb.com/listproducts.php?cat=1</code>
               </p>
             </div>
           </div>
@@ -55,361 +63,146 @@ const Documentation = () => {
 
         {/* Features Overview */}
         <Section 
-          title="Features & Capabilities" 
-          icon={<Shield className="w-5 h-5" />}
+          title="Audit Capabilities" 
+          icon={<Shield className="w-4 h-4" />}
           expanded={expandedSections['features']}
           onToggle={() => toggleSection('features')}
         >
-          <div className="space-y-6">
+          <div className="grid grid-cols-1 gap-4">
             <FeatureCard
-              icon={<Search className="w-6 h-6 text-yellow-400" />}
-              title="XSS Detection"
-              description="Tests for Cross-Site Scripting vulnerabilities in forms and URL parameters"
+              icon={<Search className="w-5 h-5 text-yellow-400" />}
+              title="Cross-Site Scripting (XSS)"
+              description="Tests parameter inputs and search blocks to identify scripts script exposure risks."
               details={[
-                "Reflected XSS detection",
-                "Stored XSS detection",
-                "DOM-based XSS analysis",
-                "Multiple payload variations"
+                "Reflected script injection checks",
+                "HTML element query injection payloads",
+                "Interactive CSP header protection auditing"
               ]}
             />
             
             <FeatureCard
-              icon={<Database className="w-6 h-6 text-red-400" />}
-              title="SQL Injection Scanner"
-              description="Detects SQL injection vulnerabilities with multiple techniques"
+              icon={<Database className="w-5 h-5 text-red-400" />}
+              title="SQL Injection Engine"
+              description="Performs checks to identify database query validation errors."
               details={[
-                "Error-based SQL injection",
-                "Time-based blind SQLi",
-                "Boolean-based blind SQLi",
-                "13+ different test payloads"
+                "Error-based query execution logs",
+                "Blind time delay verification tests",
+                "Union and Boolean query statement audits"
               ]}
             />
             
             <FeatureCard
-              icon={<FolderOpen className="w-6 h-6 text-orange-400" />}
-              title="Directory Enumeration"
-              description="Intelligent endpoint discovery using multiple techniques"
+              icon={<FolderOpen className="w-5 h-5 text-[#ff5536]" />}
+              title="Directory Finder"
+              description="Automates endpoint search checks utilizing wordlists."
               details={[
-                "robots.txt parsing",
-                "sitemap.xml crawling",
-                "Intelligent web crawling",
-                "JavaScript endpoint extraction",
-                "200+ common path testing",
-                "API endpoint detection"
+                "robots.txt configuration file parsing",
+                "Common administrative paths and file checks",
+                "Hidden directory response logs (200 OK)"
               ]}
             />
-            
+
             <FeatureCard
-              icon={<Globe className="w-6 h-6 text-blue-400" />}
-              title="Port Scanning"
-              description="Scans common ports to identify open services"
+              icon={<Globe className="w-5 h-5 text-blue-400" />}
+              title="Port Auditor"
+              description="Audits commonly open port addresses on target servers."
               details={[
-                "80 ports tested",
-                "Service identification",
-                "Risk assessment per port",
-                "Common vulnerabilities highlighted"
-              ]}
-            />
-            
-            <FeatureCard
-              icon={<Shield className="w-6 h-6 text-green-400" />}
-              title="WAF Detection"
-              description="Identifies Web Application Firewalls and security measures"
-              details={[
-                "Detects 30+ WAF types",
-                "Cloudflare, AWS, Akamai, etc.",
-                "Security header analysis",
-                "Protection level assessment"
-              ]}
-            />
-            
-            <FeatureCard
-              icon={<Info className="w-6 h-6 text-purple-400" />}
-              title="Technology Detection"
-              description="Identifies technologies and frameworks used"
-              details={[
-                "Server detection",
-                "Framework identification",
-                "CMS detection",
-                "Programming language analysis"
-              ]}
-            />
-            
-            <FeatureCard
-              icon={<Globe className="w-6 h-6 text-indigo-400" />}
-              title="WHOIS Lookup"
-              description="Domain registration and ownership information"
-              details={[
-                "Domain registrar",
-                "Registration dates",
-                "Nameservers",
-                "Contact information"
-              ]}
-            />
-            
-            <FeatureCard
-              icon={<Shield className="w-6 h-6 text-cyan-400" />}
-              title="Security Headers Analysis"
-              description="Comprehensive HTTP security headers scanner with A-F grading"
-              details={[
-                "8 critical security headers checked",
-                "Content-Security-Policy (CSP)",
-                "Strict-Transport-Security (HSTS)",
-                "X-Frame-Options, X-Content-Type-Options",
-                "Risk level assessment (Critical/High/Medium/Low)",
-                "Detailed remediation recommendations",
-                "META tag policy detection",
-                "Alternative header support"
+                "80+ ports inspected in parallel threads",
+                "Software and service configuration flags",
+                "Known vulnerability metadata matching"
               ]}
             />
           </div>
         </Section>
 
-        {/* Test Websites */}
+        {/* Recommended Test Websites */}
         <Section 
-          title="Recommended Test Websites" 
-          icon={<Globe className="w-5 h-5" />}
+          title="Vulnerable Environments" 
+          icon={<Globe className="w-4 h-4" />}
           expanded={expandedSections['websites']}
           onToggle={() => toggleSection('websites')}
         >
-          <div className="space-y-6">
-            <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-4">
-              <div className="flex items-start gap-3">
-                <AlertTriangle className="w-5 h-5 text-red-400 mt-1" />
+          <div className="space-y-5 text-xs">
+            <div className="bg-red-500/5 border border-red-500/20 rounded-xl p-4">
+              <div className="flex items-start gap-2.5">
+                <AlertTriangle className="w-4 h-4 text-red-400 mt-0.5 flex-shrink-0" />
                 <div>
-                  <h4 className="font-semibold text-red-400 mb-2">Legal Notice</h4>
-                  <p className="text-slate-300">
-                    Only scan websites you own or have explicit permission to test. 
-                    The websites listed below are intentionally vulnerable for educational purposes.
+                  <h4 className="font-bold text-red-400 uppercase tracking-wider text-[10px]">Security Warning</h4>
+                  <p className="text-slate-400 leading-relaxed mt-1">
+                    Execute penetration scans exclusively on targets that have issued written diagnostics clearance. Use the test sites below to experience scan logs.
                   </p>
                 </div>
               </div>
             </div>
 
-            <TestWebsiteCard
-              category="XSS Testing"
-              icon={<Search className="w-5 h-5 text-yellow-400" />}
-              websites={[
-                {
-                  url: "http://testphp.vulnweb.com",
-                  description: "Reflected XSS vulnerabilities in search parameters",
-                  verified: true
-                },
-                {
-                  url: "http://testphp.vulnweb.com/comment.php",
-                  description: "Comment form with XSS vulnerabilities",
-                  verified: true
-                },
-                {
-                  url: "https://xss-game.appspot.com",
-                  description: "Google's XSS challenge game for practice",
-                  verified: true
-                }
-              ]}
-            />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <TestWebsiteCard
+                category="Intentionally Vulnerable"
+                icon={<Search className="w-4 h-4 text-[#ff5536]" />}
+                websites={[
+                  {
+                    url: "http://testphp.vulnweb.com",
+                    description: "Acunetix PHP test target. Vulnerable to SQLi and Reflected XSS.",
+                    verified: true
+                  },
+                  {
+                    url: "http://demo.testfire.net",
+                    description: "Altoro Mutual bank simulation target. Vulnerable to XSS and headers configuration flaws.",
+                    verified: true
+                  }
+                ]}
+              />
 
-            <TestWebsiteCard
-              category="SQL Injection Testing"
-              icon={<Database className="w-5 h-5 text-red-400" />}
-              websites={[
-                {
-                  url: "http://testphp.vulnweb.com/listproducts.php?cat=1",
-                  description: "SQL injection in category parameter (13+ vulnerabilities)",
-                  verified: true,
-                  important: "Must include full URL with parameters!"
-                },
-                {
-                  url: "http://testphp.vulnweb.com/artists.php?artist=1",
-                  description: "Integer-based SQL injection (12+ vulnerabilities)",
-                  verified: true
-                }
-              ]}
-            />
-
-            <TestWebsiteCard
-              category="Directory Enumeration Testing"
-              icon={<FolderOpen className="w-5 h-5 text-orange-400" />}
-              websites={[
-                {
-                  url: "http://testphp.vulnweb.com",
-                  description: "Multiple exposed directories (/admin, /images, /css, /js)",
-                  verified: true
-                },
-                {
-                  url: "http://demo.testfire.net",
-                  description: "Altoro Mutual demo site with accessible directories",
-                  verified: true
-                },
-                {
-                  url: "http://zero.webappsecurity.com",
-                  description: "Zero Bank application with multiple directories",
-                  verified: true
-                }
-              ]}
-            />
-
-            <TestWebsiteCard
-              category="Secure Sites (For Comparison)"
-              icon={<CheckCircle className="w-5 h-5 text-green-400" />}
-              websites={[
-                {
-                  url: "https://google.com",
-                  description: "Strong CSRF protection, security headers, WAF detection",
-                  verified: true
-                },
-                {
-                  url: "https://github.com",
-                  description: "Modern security practices, strong protection",
-                  verified: true
-                }
-              ]}
-            />
-          </div>
-        </Section>
-
-        {/* Usage Instructions */}
-        <Section 
-          title="How to Use" 
-          icon={<Book className="w-5 h-5" />}
-          expanded={expandedSections['usage']}
-          onToggle={() => toggleSection('usage')}
-        >
-          <div className="space-y-6">
-            <UsageCard
-              title="1. XSS Vulnerability Testing"
-              steps={[
-                "Enter URL: testphp.vulnweb.com",
-                "Select: ✓ XSS Vulnerability",
-                "Click 'Start Scan'",
-                "Review detected XSS vulnerabilities in results"
-              ]}
-            />
-
-            <UsageCard
-              title="2. SQL Injection Testing"
-              steps={[
-                "Enter COMPLETE URL: http://testphp.vulnweb.com/listproducts.php?cat=1",
-                "Select: ✓ SQL Injection",
-                "Click 'Start Scan'",
-                "Should find 13+ SQL injection vulnerabilities"
-              ]}
-              important="⚠️ Must include full path and parameters!"
-            />
-
-            <UsageCard
-              title="3. Directory Enumeration"
-              steps={[
-                "Enter domain: testphp.vulnweb.com",
-                "Select: ✓ Directory Enumeration",
-                "Click 'Start Scan'",
-                "Scanner tests 200+ common paths",
-                "Results show accessible directories with 200 OK status"
-              ]}
-            />
-
-            <UsageCard
-              title="4. Comprehensive Scan"
-              steps={[
-                "Enter website URL",
-                "Select all desired tests",
-                "Enable AI Analysis for intelligent insights",
-                "Review all sections: Overview, Reconnaissance, Vulnerabilities"
-              ]}
-            />
+              <TestWebsiteCard
+                category="Remediation References"
+                icon={<Shield className="w-4 h-4 text-green-400" />}
+                websites={[
+                  {
+                    url: "https://owasp.org",
+                    description: "Open Web Application Security Project. Reference for web app vulnerabilities.",
+                    verified: false
+                  },
+                  {
+                    url: "https://cwe.mitre.org",
+                    description: "Common Weakness Enumeration database. Identifies common system weaknesses.",
+                    verified: false
+                  }
+                ]}
+              />
+            </div>
           </div>
         </Section>
 
         {/* Troubleshooting */}
         <Section 
-          title="Troubleshooting" 
-          icon={<AlertTriangle className="w-5 h-5" />}
-          expanded={expandedSections['troubleshooting']}
-          onToggle={() => toggleSection('troubleshooting')}
+          title="Diagnostics Troubleshooting" 
+          icon={<Wrench className="w-4 h-4" />}
+          expanded={expandedSections['troubleshoot']}
+          onToggle={() => toggleSection('troubleshoot')}
         >
-          <div className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <TroubleshootCard
-              issue="Scan Timeout"
+              issue="API Quota Exceeded (HTTP 429)"
               solutions={[
-                "Website may be slow or blocking scanning tools",
-                "Try adding http:// or https:// prefix",
-                "Check if website is online in browser first"
+                "Gemini AI Free tiers allow 20 prompts daily.",
+                "Verify API Key spelling inside Key manager.",
+                "Insert private credentials to remove restrictions."
               ]}
             />
-
             <TroubleshootCard
-              issue="SQLi Not Detected"
+              issue="Diagnostics Connection Failures"
               solutions={[
-                "Ensure you're using FULL URL with parameters",
-                "Example: http://testphp.vulnweb.com/listproducts.php?cat=1",
-                "NOT just: testphp.vulnweb.com",
-                "Some pages may be protected - this is normal"
+                "Confirm backend server is initialized (server.py).",
+                "Ensure target URL supports HTTP/HTTPS queries.",
+                "Verify target domain resolves properly in browser."
               ]}
             />
-
-            <TroubleshootCard
-              issue="Directory Scan Takes Too Long"
-              solutions={[
-                "Scanner tests 200+ paths - this is normal",
-                "Uses 30 concurrent threads for speed",
-                "HTTPS-only sites (like Netlify) scan faster",
-                "Wait for completion - results will show progressively"
-              ]}
-            />
-
-            <TroubleshootCard
-              issue="No Results or Empty Response"
-              solutions={[
-                "Check backend server is running (port 5000)",
-                "Verify internet connection",
-                "Site may have WAF blocking requests",
-                "Check browser console for errors"
-              ]}
-            />
-          </div>
-        </Section>
-
-        {/* API & Integration */}
-        <Section 
-          title="Technical Details" 
-          icon={<Info className="w-5 h-5" />}
-          expanded={expandedSections['technical']}
-          onToggle={() => toggleSection('technical')}
-        >
-          <div className="space-y-4">
-            <div className="bg-slate-800/50 border border-slate-700/50 rounded-lg p-4">
-              <h4 className="font-semibold text-cyan-400 mb-3">Technology Stack</h4>
-              <ul className="space-y-2 text-slate-300">
-                <li><strong>Frontend:</strong> React + Vite</li>
-                <li><strong>Backend:</strong> Python Flask</li>
-                <li><strong>AI Analysis:</strong> Google Gemini API (gemini-2.5-flash)</li>
-                <li><strong>Scanning Techniques:</strong> Multi-threaded (30+ threads)</li>
-              </ul>
-            </div>
-
-            <div className="bg-slate-800/50 border border-slate-700/50 rounded-lg p-4">
-              <h4 className="font-semibold text-cyan-400 mb-3">API Endpoints</h4>
-              <ul className="space-y-2 text-slate-300 font-mono text-sm">
-                <li><code className="text-green-400">POST</code> /api/analyze - Main scanning endpoint</li>
-                <li><code className="text-blue-400">GET</code> /api/ip - Get IP address</li>
-              </ul>
-            </div>
-
-            <div className="bg-slate-800/50 border border-slate-700/50 rounded-lg p-4">
-              <h4 className="font-semibold text-cyan-400 mb-3">Performance</h4>
-              <ul className="space-y-2 text-slate-300">
-                <li><strong>Port Scanning:</strong> 80 common ports in parallel</li>
-                <li><strong>Directory Enumeration:</strong> 30 threads, 2s timeout per request</li>
-                <li><strong>XSS Testing:</strong> Multiple payload variations</li>
-                <li><strong>SQLi Testing:</strong> 13+ different injection techniques</li>
-              </ul>
-            </div>
           </div>
         </Section>
 
         {/* Footer */}
-        <div className="mt-12 pt-6 border-t border-slate-700/50 text-center text-slate-500">
-          <p>WebReconX v1.0.0 - Web Security Analysis Tool</p>
-          <p className="text-sm mt-2">Last Updated: January 2026</p>
+        <div className="pt-6 border-t border-slate-800/80 text-center text-slate-650">
+          <p className="text-xs">WebReconX v2.0.0 • Audit Documentation • January 2026</p>
         </div>
       </div>
     </div>
@@ -419,23 +212,23 @@ const Documentation = () => {
 // Section Component
 const Section = ({ title, icon, children, expanded, onToggle }) => {
   return (
-    <div className="mb-6 bg-slate-800/50 border border-slate-700/50 rounded-lg overflow-hidden">
+    <div className="bg-[#131620] border border-slate-800/80 rounded-2xl overflow-hidden shadow-md">
       <button
         onClick={onToggle}
-        className="w-full flex items-center justify-between p-4 hover:bg-slate-700/30 transition-colors"
+        className="w-full flex items-center justify-between p-4.5 hover:bg-slate-900/40 transition-colors cursor-pointer"
       >
         <div className="flex items-center gap-3">
-          <span className="text-cyan-400">{icon}</span>
-          <h2 className="text-xl font-bold text-slate-100">{title}</h2>
+          <span className="text-[#ff5536]">{icon}</span>
+          <h2 className="text-sm font-bold text-white uppercase tracking-wider">{title}</h2>
         </div>
         {expanded ? (
-          <ChevronDown className="w-5 h-5 text-slate-400" />
+          <ChevronDown className="w-4 h-4 text-slate-500" />
         ) : (
-          <ChevronRight className="w-5 h-5 text-slate-400" />
+          <ChevronRight className="w-4 h-4 text-slate-500" />
         )}
       </button>
       {expanded && (
-        <div className="p-6 border-t border-slate-700/50">
+        <div className="p-6 border-t border-slate-800/80 bg-[#0d0f15]/30">
           {children}
         </div>
       )}
@@ -446,16 +239,16 @@ const Section = ({ title, icon, children, expanded, onToggle }) => {
 // Feature Card Component
 const FeatureCard = ({ icon, title, description, details }) => {
   return (
-    <div className="bg-slate-900/50 border border-slate-700/50 rounded-lg p-4">
+    <div className="bg-[#0d0f15]/60 border border-slate-850 rounded-xl p-4">
       <div className="flex items-start gap-3">
-        <div className="mt-1">{icon}</div>
-        <div className="flex-1">
-          <h4 className="font-semibold text-slate-100 mb-1">{title}</h4>
-          <p className="text-slate-400 text-sm mb-3">{description}</p>
-          <ul className="space-y-1 text-slate-300 text-sm">
+        <div className="mt-0.5 p-1.5 bg-slate-900 rounded-lg">{icon}</div>
+        <div className="flex-1 min-w-0">
+          <h4 className="font-bold text-slate-200 text-xs uppercase tracking-wider mb-1">{title}</h4>
+          <p className="text-slate-400 text-xs mb-3 leading-relaxed">{description}</p>
+          <ul className="space-y-1 text-slate-400 text-xs">
             {details.map((detail, index) => (
-              <li key={index} className="flex items-start gap-2">
-                <span className="text-cyan-400 mt-1">•</span>
+              <li key={index} className="flex items-start gap-2 leading-relaxed">
+                <span className="text-[#ff5536] font-bold">•</span>
                 <span>{detail}</span>
               </li>
             ))}
@@ -469,26 +262,23 @@ const FeatureCard = ({ icon, title, description, details }) => {
 // Test Website Card Component
 const TestWebsiteCard = ({ category, icon, websites }) => {
   return (
-    <div className="bg-slate-900/50 border border-slate-700/50 rounded-lg p-4">
+    <div className="bg-[#0d0f15]/60 border border-slate-850 rounded-xl p-4">
       <div className="flex items-center gap-2 mb-4">
         {icon}
-        <h4 className="font-semibold text-slate-100">{category}</h4>
+        <h4 className="font-bold text-slate-300 text-xs uppercase tracking-wider">{category}</h4>
       </div>
       <div className="space-y-3">
         {websites.map((site, index) => (
-          <div key={index} className="bg-slate-800/50 border border-slate-700/30 rounded p-3">
-            <div className="flex items-start justify-between gap-2 mb-1">
-              <code className="text-cyan-400 text-sm break-all">{site.url}</code>
+          <div key={index} className="bg-slate-900/60 border border-slate-850 rounded-lg p-3">
+            <div className="flex items-start justify-between gap-2 mb-1.5">
+              <code className="text-[#ff5536] text-[11px] font-mono font-bold break-all">{site.url}</code>
               {site.verified && (
-                <span className="text-xs bg-green-500/20 text-green-400 px-2 py-0.5 rounded flex-shrink-0">
+                <span className="text-[9px] font-bold bg-green-500/10 text-green-400 border border-green-500/20 px-2 py-0.5 rounded-full flex-shrink-0">
                   VERIFIED
                 </span>
               )}
             </div>
-            <p className="text-slate-400 text-sm">{site.description}</p>
-            {site.important && (
-              <p className="text-orange-400 text-sm mt-2 font-semibold">⚠️ {site.important}</p>
-            )}
+            <p className="text-slate-500 text-[11px] leading-relaxed">{site.description}</p>
           </div>
         ))}
       </div>
@@ -496,34 +286,15 @@ const TestWebsiteCard = ({ category, icon, websites }) => {
   );
 };
 
-// Usage Card Component
-const UsageCard = ({ title, steps, important }) => {
-  return (
-    <div className="bg-slate-900/50 border border-slate-700/50 rounded-lg p-4">
-      <h4 className="font-semibold text-slate-100 mb-3">{title}</h4>
-      <ol className="space-y-2 list-decimal list-inside text-slate-300">
-        {steps.map((step, index) => (
-          <li key={index} className="text-sm">{step}</li>
-        ))}
-      </ol>
-      {important && (
-        <div className="mt-3 bg-orange-500/10 border border-orange-500/30 rounded p-3">
-          <p className="text-orange-400 text-sm font-semibold">{important}</p>
-        </div>
-      )}
-    </div>
-  );
-};
-
 // Troubleshoot Card Component
 const TroubleshootCard = ({ issue, solutions }) => {
   return (
-    <div className="bg-slate-900/50 border border-slate-700/50 rounded-lg p-4">
-      <h4 className="font-semibold text-red-400 mb-2">{issue}</h4>
+    <div className="bg-[#0d0f15]/60 border border-slate-850 rounded-xl p-4">
+      <h4 className="font-bold text-[#ff5536] text-xs uppercase tracking-wider mb-3">{issue}</h4>
       <ul className="space-y-2">
         {solutions.map((solution, index) => (
-          <li key={index} className="flex items-start gap-2 text-slate-300 text-sm">
-            <span className="text-cyan-400 mt-1">→</span>
+          <li key={index} className="flex items-start gap-2 text-slate-400 text-xs leading-relaxed">
+            <span className="text-[#ff5536] font-bold">→</span>
             <span>{solution}</span>
           </li>
         ))}

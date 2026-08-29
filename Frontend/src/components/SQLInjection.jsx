@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Database, Shield, CheckCircle, AlertTriangle, ChevronDown, ChevronUp, Bug, Lock, Copy, Check } from 'lucide-react';
+import { Database, Shield, AlertTriangle, ChevronDown, ChevronUp, Bug, Lock, Copy, Check } from 'lucide-react';
 
 const SQLInjection = ({ sqliData }) => {
   const [expanded, setExpanded] = useState(true); // Auto-expand when loaded
@@ -28,35 +28,35 @@ const SQLInjection = ({ sqliData }) => {
 
   const getSeverityColor = (type) => {
     if (type.includes('Time-based') || type.includes('Error-based')) {
-      return 'bg-red-500/20 border-red-500/50 text-red-400';
+      return 'bg-red-500/10 border border-red-500/20 text-red-400';
     } else if (type.includes('Union-based')) {
-      return 'bg-orange-500/20 border-orange-500/50 text-orange-400';
+      return 'bg-[#ff5536]/10 border border-[#ff5536]/20 text-[#ff5536]';
     } else if (type.includes('Boolean-based')) {
-      return 'bg-yellow-500/20 border-yellow-500/50 text-yellow-400';
+      return 'bg-yellow-500/10 border border-yellow-500/20 text-yellow-400';
     }
-    return 'bg-slate-500/20 border-slate-500/50 text-slate-400';
+    return 'bg-slate-500/10 border border-slate-500/20 text-slate-400';
   };
 
   const getBadgeColor = (type) => {
     if (type.includes('Time-based') || type.includes('Error-based')) {
-      return 'bg-red-500/30 text-red-300';
+      return 'bg-red-500/20 text-red-300 border border-red-500/35';
     } else if (type.includes('Union-based')) {
-      return 'bg-orange-500/30 text-orange-300';
+      return 'bg-[#ff5536]/20 text-[#ff5536] border border-[#ff5536]/35';
     } else if (type.includes('Boolean-based')) {
-      return 'bg-yellow-500/30 text-yellow-300';
+      return 'bg-yellow-500/20 text-yellow-350 border border-yellow-500/35';
     }
-    return 'bg-slate-500/30 text-slate-300';
+    return 'bg-slate-500/20 text-slate-350 border border-slate-700/35';
   };
 
   return (
-    <div className="bg-slate-800/50 backdrop-blur-sm border border-slate-700/50 rounded-lg p-4 mb-6">
+    <div className="bg-[#131620]/30 backdrop-blur-sm border border-slate-850 rounded-xl p-4 mb-4">
       {/* SQL Injection Status */}
-      <div className={`flex items-center justify-between p-3 rounded-lg border ${
+      <div className={`flex items-center justify-between p-3.5 rounded-xl border transition duration-300 ${
         isVulnerable 
-          ? 'bg-red-500/10 border-red-500/50' 
+          ? 'bg-red-500/5 border-red-500/25' 
           : showLimitedState
-          ? 'bg-amber-500/10 border-amber-500/50'
-          : 'bg-green-500/10 border-green-500/50'
+          ? 'bg-amber-500/5 border-amber-500/25'
+          : 'bg-green-500/5 border-green-500/25'
       }`}>
         <div className="flex items-center gap-3">
           {isVulnerable ? (
@@ -67,40 +67,40 @@ const SQLInjection = ({ sqliData }) => {
             <Lock className="w-5 h-5 text-green-400" />
           )}
           <div>
-            <div className={`font-bold ${
+            <div className={`font-bold text-sm ${
               isVulnerable ? 'text-red-400' : showLimitedState ? 'text-amber-400' : 'text-green-400'
             }`}>
               SQL Injection {isVulnerable ? 'Vulnerable' : showLimitedState ? 'Scan Limited' : 'Protected'}
             </div>
-            <div className="text-xs text-slate-400">
+            <div className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
               {isVulnerable
-                ? `${totalVulns} vulnerability${totalVulns !== 1 ? 'ies' : ''} detected`
+                ? `${totalVulns} vulnerability ${totalVulns !== 1 ? 'flaws' : 'flaw'} detected`
                 : limitedScan
-                ? 'Limited scan - SQLi requires URL parameters'
-                : scanNote || 'No SQL injection vulnerabilities found'
+                ? 'Injection requires parameter variables'
+                : scanNote || 'No SQL vulnerabilities identified'
               }
             </div>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <div className={`px-3 py-1 rounded text-xs font-bold ${
+          <div className={`px-2.5 py-0.5 rounded text-[10px] font-bold border uppercase tracking-wider ${
             isVulnerable 
-              ? 'bg-red-500/30 text-red-300' 
+              ? 'bg-red-500/10 border-red-500/20 text-red-400' 
               : showLimitedState
-              ? 'bg-amber-500/30 text-amber-300'
-              : 'bg-green-500/30 text-green-300'
+              ? 'bg-amber-500/10 border-amber-500/20 text-amber-300'
+              : 'bg-green-500/10 border-green-500/20 text-green-400'
           }`}>
             {isVulnerable ? 'CRITICAL' : showLimitedState ? 'LIMITED' : 'SAFE'}
           </div>
           {isVulnerable && (
             <button
               onClick={() => setExpanded(!expanded)}
-              className="p-1 hover:bg-slate-700/50 rounded transition-colors"
+              className="p-1 hover:bg-slate-800 rounded transition"
             >
               {expanded ? (
-                <ChevronUp className="w-4 h-4 text-slate-400" />
+                <ChevronUp className="w-4 h-4 text-slate-450" />
               ) : (
-                <ChevronDown className="w-4 h-4 text-slate-400" />
+                <ChevronDown className="w-4 h-4 text-slate-450" />
               )}
             </button>
           )}
@@ -109,38 +109,38 @@ const SQLInjection = ({ sqliData }) => {
 
       {/* Compact Summary - Only if vulnerable */}
       {isVulnerable && (
-        <div className="grid grid-cols-3 gap-2 mt-3 text-xs">
-          <div className="bg-slate-900/50 p-2 rounded border border-slate-700/50 text-center">
-            <div className="text-red-400 font-bold">{totalVulns}</div>
-            <div className="text-slate-400">Total Issues</div>
+        <div className="grid grid-cols-3 gap-2.5 mt-3.5 text-xs">
+          <div className="bg-[#0d0f15]/50 p-2.5 rounded-xl border border-slate-850 text-center">
+            <div className="text-red-400 font-bold text-sm">{totalVulns}</div>
+            <div className="text-slate-550 text-[10px] font-bold uppercase tracking-wider mt-0.5">Total Issues</div>
           </div>
-          <div className="bg-slate-900/50 p-2 rounded border border-slate-700/50 text-center">
-            <div className="text-orange-400 font-bold">
+          <div className="bg-[#0d0f15]/50 p-2.5 rounded-xl border border-slate-850 text-center">
+            <div className="text-[#ff5536] font-bold text-sm">
               {vulnerableParams.length}
             </div>
-            <div className="text-slate-400">Parameters</div>
+            <div className="text-slate-550 text-[10px] font-bold uppercase tracking-wider mt-0.5">Parameters</div>
           </div>
-          <div className="bg-slate-900/50 p-2 rounded border border-slate-700/50 text-center">
-            <div className="text-purple-400 font-bold">
+          <div className="bg-[#0d0f15]/50 p-2.5 rounded-xl border border-slate-850 text-center">
+            <div className="text-yellow-400 font-bold text-sm">
               {Object.keys(vulnerabilityTypes).length}
             </div>
-            <div className="text-slate-400">Types</div>
+            <div className="text-slate-550 text-[10px] font-bold uppercase tracking-wider mt-0.5">Types</div>
           </div>
         </div>
       )}
 
       {/* Vulnerable Parameters */}
       {vulnerableParams && vulnerableParams.length > 0 && (
-        <div className="mt-3 p-2 bg-red-500/5 border border-red-500/20 rounded text-xs">
-          <div className="text-red-400 font-medium mb-1 flex items-center gap-1">
-            <Bug className="w-3 h-3" />
-            Vulnerable Parameters:
+        <div className="mt-3.5 p-3.5 bg-red-500/5 border border-red-500/15 rounded-xl text-xs">
+          <div className="text-red-400 font-bold text-xs uppercase tracking-wider mb-2 flex items-center gap-1.5">
+            <Bug className="w-3.5 h-3.5" />
+            Vulnerable Target Parameters
           </div>
-          <div className="flex flex-wrap gap-1">
+          <div className="flex flex-wrap gap-1.5">
             {vulnerableParams.map((param, index) => (
               <span
                 key={index}
-                className="px-2 py-0.5 bg-red-500/20 text-red-300 rounded font-mono"
+                className="px-2.5 py-0.5 bg-red-500/10 border border-red-500/20 text-red-300 rounded font-mono font-bold text-[11px]"
               >
                 {param}
               </span>
@@ -151,13 +151,13 @@ const SQLInjection = ({ sqliData }) => {
 
       {/* Vulnerability Types Summary */}
       {isVulnerable && Object.keys(vulnerabilityTypes).length > 0 && (
-        <div className="mt-3 p-2 bg-slate-900/50 border border-slate-700/50 rounded text-xs">
-          <div className="text-slate-300 font-medium mb-2">Detected Attack Types:</div>
-          <div className="space-y-1">
+        <div className="mt-3.5 p-3.5 bg-[#0d0f15]/40 border border-slate-850 rounded-xl text-xs">
+          <div className="text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-2.5">Attack Types Profile:</div>
+          <div className="space-y-2">
             {Object.entries(vulnerabilityTypes).map(([type, count]) => (
-              <div key={type} className="flex justify-between items-center">
-                <span className="text-slate-400">{type}</span>
-                <span className="px-2 py-0.5 bg-red-500/20 text-red-300 rounded font-bold">
+              <div key={type} className="flex justify-between items-center bg-[#0d0f15] p-2 rounded-lg border border-slate-850/80">
+                <span className="text-slate-400 font-medium">{type}</span>
+                <span className="px-2 py-0.5 bg-red-500/10 border border-red-500/20 text-red-400 font-bold rounded">
                   {count}
                 </span>
               </div>
@@ -168,64 +168,64 @@ const SQLInjection = ({ sqliData }) => {
 
       {/* Expanded Vulnerability Details */}
       {expanded && isVulnerable && vulnerabilities.length > 0 && (
-        <div className="mt-3 space-y-3">
-          <div className="flex items-center justify-between border-t border-slate-700 pt-3">
-            <div className="text-sm text-slate-300 font-medium">
-              All Detected Payloads ({vulnerabilities.length}):
+        <div className="mt-4 pt-4 border-t border-slate-800/80 space-y-3.5 animate-fadeIn">
+          <div className="flex items-center justify-between">
+            <div className="text-xs text-slate-400 font-bold uppercase tracking-wider">
+              Diagnostic Payloads ({vulnerabilities.length}):
             </div>
             <button
               onClick={() => setShowAllPayloads(!showAllPayloads)}
-              className="text-xs text-cyan-400 hover:text-cyan-300 underline"
+              className="text-xs text-[#ff5536] hover:underline font-bold"
             >
               {showAllPayloads ? 'Show Less' : 'Show All'}
             </button>
           </div>
 
-          <div className="space-y-2 max-h-[600px] overflow-y-auto pr-2">
+          <div className="space-y-3.5 max-h-[600px] overflow-y-auto pr-1">
             {(showAllPayloads ? vulnerabilities : vulnerabilities.slice(0, 10)).map((vuln, index) => (
               <div 
                 key={index}
-                className={`p-3 rounded border text-xs ${getSeverityColor(vuln.type)}`}
+                className={`p-4 rounded-xl text-xs ${getSeverityColor(vuln.type)}`}
               >
-                <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center justify-between mb-3.5">
                   <div className="flex items-center gap-2">
-                    <div className={`px-2 py-0.5 rounded text-[10px] font-bold ${getBadgeColor(vuln.type)}`}>
+                    <div className={`px-2 py-0.5 rounded text-[9px] font-extrabold uppercase tracking-wide ${getBadgeColor(vuln.type)}`}>
                       {vuln.category?.toUpperCase() || 'SQLI'}
                     </div>
-                    <div className="font-bold">{vuln.type}</div>
+                    <div className="font-bold text-white text-xs">{vuln.type}</div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs opacity-75">{vuln.method}</span>
+                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">{vuln.method}</span>
                     <button
                       onClick={() => copyToClipboard(vuln.payload, index)}
-                      className="p-1 hover:bg-black/30 rounded transition-colors"
+                      className="p-1 hover:bg-slate-800 rounded transition"
                       title="Copy payload"
                     >
                       {copiedIndex === index ? (
-                        <Check className="w-3 h-3 text-green-400" />
+                        <Check className="w-3.5 h-3.5 text-green-400" />
                       ) : (
-                        <Copy className="w-3 h-3 opacity-75" />
+                        <Copy className="w-3.5 h-3.5 text-slate-500 hover:text-white" />
                       )}
                     </button>
                   </div>
                 </div>
-                <div className="space-y-2">
-                  <div className="flex items-start gap-2">
-                    <span className="opacity-75 shrink-0">Param:</span>
-                    <span className="font-mono bg-black/30 px-2 py-0.5 rounded">
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2">
+                    <span className="text-slate-500 text-[10px] uppercase font-bold tracking-wider shrink-0">Param:</span>
+                    <span className="font-mono bg-black/40 border border-slate-850 px-2 py-0.5 rounded text-[#ff5536] font-bold text-[11px]">
                       {vuln.param}
                     </span>
                   </div>
                   <div>
-                    <div className="opacity-75 mb-1">Payload:</div>
-                    <div className="font-mono bg-black/40 px-2 py-1.5 rounded break-all text-[11px] border border-white/10">
+                    <div className="text-slate-500 text-[10px] uppercase font-bold tracking-wider mb-1.5">Executed Payload:</div>
+                    <div className="font-mono bg-black/40 px-3 py-2 rounded-lg break-all text-[11px] border border-slate-850 leading-relaxed text-slate-300">
                       {vuln.payload}
                     </div>
                   </div>
                   {vuln.evidence && (
                     <div>
-                      <div className="opacity-75 mb-1">Evidence:</div>
-                      <div className="bg-black/40 px-2 py-1.5 rounded text-[11px] border border-white/10">
+                      <div className="text-slate-500 text-[10px] uppercase font-bold tracking-wider mb-1.5">Diagnostic Evidence:</div>
+                      <div className="bg-black/45 px-3 py-2 rounded-lg text-[11px] border border-slate-850 leading-relaxed font-mono text-red-300/90">
                         {vuln.evidence}
                       </div>
                     </div>
@@ -239,9 +239,9 @@ const SQLInjection = ({ sqliData }) => {
             <div className="text-center py-2">
               <button
                 onClick={() => setShowAllPayloads(true)}
-                className="text-sm text-cyan-400 hover:text-cyan-300 font-medium underline"
+                className="text-xs text-[#ff5536] font-bold hover:underline"
               >
-                Show {vulnerabilities.length - 10} more vulnerabilities
+                Expand {vulnerabilities.length - 10} Additional Vulnerabilities
               </button>
             </div>
           )}
@@ -250,29 +250,29 @@ const SQLInjection = ({ sqliData }) => {
 
       {/* Recommendations */}
       {isVulnerable && (
-        <div className="mt-3 p-2 bg-yellow-500/5 border border-yellow-500/20 rounded text-xs">
-          <div className="text-yellow-400 font-medium mb-1 flex items-center gap-1">
-            <Shield className="w-3 h-3" />
-            Remediation Steps:
+        <div className="mt-3.5 p-3.5 bg-yellow-500/5 border border-yellow-500/15 rounded-xl text-xs leading-relaxed">
+          <div className="text-yellow-400 font-bold uppercase tracking-wider mb-2 flex items-center gap-1.5">
+            <Shield className="w-3.5 h-3.5" />
+            Remediation Countermeasures
           </div>
-          <ul className="text-yellow-300/80 space-y-0.5 ml-4 list-disc">
-            <li>Use parameterized queries/prepared statements</li>
-            <li>Implement proper input validation and sanitization</li>
-            <li>Apply principle of least privilege to database accounts</li>
-            <li>Enable Web Application Firewall (WAF) protection</li>
+          <ul className="text-slate-400 space-y-1 ml-4 list-disc text-[11px]">
+            <li>Deploy prepared statements and parameterized database queries</li>
+            <li>Enforce input data-type validation filters (Whitelist sanitization)</li>
+            <li>Limit backend application SQL privileges using low-user accounts</li>
+            <li>Set up Web Application Firewall filters targeting database strings</li>
           </ul>
         </div>
       )}
 
       {!isVulnerable && limitedScan && scanNote && (
-        <div className="mt-3 p-2 bg-amber-500/10 border border-amber-500/30 rounded text-xs text-amber-300">
+        <div className="mt-3.5 p-3.5 bg-amber-500/5 border border-amber-500/20 rounded-xl text-xs text-amber-300/90 leading-relaxed">
           {scanNote}
         </div>
       )}
 
       {deepTestedPages > 0 && (
-        <div className="mt-2 text-xs text-slate-400">
-          Auto deep test completed on {deepTestedPages} discovered URL{deepTestedPages > 1 ? 's' : ''}.
+        <div className="mt-3 text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
+          Auto Audit scanning completed on {deepTestedPages} authority endpoints.
         </div>
       )}
     </div>
